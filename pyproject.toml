@@ -1,0 +1,27 @@
+[project]
+name = "deadlock-rigged"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "spencerjireh", email = "58259316+spencerjireh@users.noreply.github.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "duckdb>=2.0.1",
+    "imageio-ffmpeg>=0.8.2",
+    "matplotlib>=3.11.2",
+    "numpy>=2.5.5",
+    "polars>=2.2.0",
+    "pyarrow>=26.0.1",
+    "scipy>=1.18.1",
+    "seaborn>=0.13.2",
+    "tqdm>=4.70.1",
+]
+
+[project.scripts]
+deadlock-rigged = "deadlock_rigged:main"
+
+[build-system]
+requires = ["uv_build>=0.13.9,<0.14.0"]
+build-backend = "uv_build"
