@@ -8,7 +8,7 @@ from common import *  # noqa: F403
 plt = style()
 c = con()
 out: dict = {}
-RANKED = f"match_mode = 'Ranked' AND {FULL} AND n_ranked_players = 12"
+RANKED = f"match_mode = 'Ranked' AND {FULL} AND n_ranked_players >= 10"
 
 # weekly rank gap
 wk = c.sql(f"""SELECT date_trunc('week', start_time AT TIME ZONE 'UTC') AS week, count(*) AS n,
@@ -24,7 +24,7 @@ savefig(fig, "06_gap_weekly")
 # within-lobby spread (how wide is the skill band the matchmaker accepts?)
 sp = c.sql(f"""SELECT date_trunc('week', m.start_time AT TIME ZONE 'UTC') AS week, avg(s.spread) AS spread, avg(s.sd) AS sd
                FROM (SELECT match_id, max(subrank) - min(subrank) AS spread, stddev_pop(subrank) AS sd
-                     FROM players WHERE match_mode = 'Ranked' AND subrank IS NOT NULL GROUP BY 1 HAVING count(*) = 12) s
+                     FROM players WHERE match_mode = 'Ranked' AND subrank IS NOT NULL GROUP BY 1 HAVING count(*) >= 10) s
                JOIN matches m USING (match_id) GROUP BY 1 HAVING count(*) > 3000 ORDER BY 1""").pl()
 out["weekly_lobby_spread"] = [{**r, "week": str(r["week"])} for r in sp.to_dicts()]
 print(sp)
@@ -38,13 +38,13 @@ REGION = """CASE WHEN region LIKE 'us_%' THEN 'North America'
                  WHEN region = 'south_africa' THEN 'Africa' ELSE 'Europe' END"""
 c.execute(f"""CREATE TEMP TABLE mr AS
     SELECT m.*, {REGION} AS reg
-    FROM matches m JOIN read_parquet('{DER}/match_cluster.parquet') mc USING (match_id)
-    JOIN read_parquet('{DER}/server_clusters.parquet') sc USING (cluster_id)
+    FROM matches m JOIN (SELECT match_id, any_value(cluster_id) AS cluster_id FROM read_parquet('{DER}/match_cluster.parquet') GROUP BY 1) mc USING (match_id)
+    JOIN (SELECT cluster_id, any_value(region) AS region FROM read_parquet('{DER}/server_clusters.parquet') GROUP BY 1) sc USING (cluster_id)
     WHERE {FULL}""")
 cov = c.sql(f"SELECT (SELECT count(*) FROM mr) * 1.0 / (SELECT count(*) FROM matches WHERE {FULL})").fetchall()[0][0]
 out["region_coverage"] = cov
-reg = c.sql("""SELECT reg, count(*) AS matches, count(*) FILTER (match_mode = 'Ranked' AND n_ranked_players = 12) AS ranked,
-                      avg(abs(rank0 - rank1)) FILTER (match_mode = 'Ranked' AND n_ranked_players = 12) AS gap
+reg = c.sql("""SELECT reg, count(*) AS matches, count(*) FILTER (match_mode = 'Ranked' AND n_ranked_players >= 10) AS ranked,
+                      avg(abs(rank0 - rank1)) FILTER (match_mode = 'Ranked' AND n_ranked_players >= 10) AS gap
                FROM mr GROUP BY 1 ORDER BY gap""").pl()
 print("region coverage", cov); print(reg, "(video: NA 0.26, Europe 0.29, Asia 0.65, South America 0.70, Oceania 0.73)")
 out["region_gap"] = reg.to_dicts()
@@ -58,7 +58,7 @@ OFF = {"North America": -6, "Europe": 1, "Asia": 8, "South America": -3, "Oceani
 frames = []
 for rname, off in OFF.items():
     h = c.sql(f"""SELECT (hour(start_time AT TIME ZONE 'UTC') + {off} + 24) % 24 AS h, count(*) AS n, avg(abs(rank0 - rank1)) AS gap
-                  FROM mr WHERE reg = '{rname}' AND match_mode = 'Ranked' AND n_ranked_players = 12 GROUP BY 1 ORDER BY 1""").pl()
+                  FROM mr WHERE reg = '{rname}' AND match_mode = 'Ranked' AND n_ranked_players >= 10 GROUP BY 1 ORDER BY 1""").pl()
     frames.append((rname, h))
 fig, ax = plt.subplots(figsize=(8, 3.8))
 for (rname, h), col in zip(frames, (BLUE, ORANGE, AQUA, YELLOW, MAGENTA)):
@@ -82,7 +82,8 @@ hs = c.sql(f"""
     SELECT p.hero_id, count(*) AS picks,
            count(*) FILTER (st.match_id IS NOT NULL AND p.team <> st.winning_team) AS stomped,
            avg(p.won::INT) AS wr
-    FROM players p LEFT JOIN st USING (match_id) WHERE p.match_mode = 'Ranked' GROUP BY 1 HAVING count(*) > 20000""").pl()
+    FROM players p JOIN (SELECT match_id FROM matches WHERE {RANKED} AND list_position(ts_s, 1200) IS NOT NULL) ok USING (match_id)
+    LEFT JOIN st USING (match_id) GROUP BY 1 HAVING count(*) > 20000""").pl()
 hs = hs.with_columns((hs["stomped"] / hs["picks"]).alias("stomped_rate")).sort("stomped_rate", descending=True)
 hs = hs.with_columns(hs["hero_id"].map_elements(lambda i: heroes.get(i, str(i)), return_dtype=str).alias("hero"))
 print(hs.head(8), "(video: Baba, Nurse Harrow, Solomon, Violet, Deadman Danny)")

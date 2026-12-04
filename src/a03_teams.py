@@ -11,20 +11,27 @@ c.execute(f"""
 CREATE TEMP TABLE rk AS
 SELECT p.match_id, p.account_id, p.team, p.won, p.subrank,
        row_number() OVER (PARTITION BY p.match_id ORDER BY p.subrank DESC, hash(p.account_id, p.match_id)) AS pos,
-       m.rank0, m.rank1, m.winning_team
+       m.rank0, m.rank1, m.winning_team,
+       (sum(p.subrank) OVER tw - p.subrank) / nullif(count(*) OVER tw - 1, 0) AS mates,
+       (sum(p.subrank) OVER mw - sum(p.subrank) OVER tw) / nullif(count(*) OVER mw - count(*) OVER tw, 0) AS enemies,
+       max(p.subrank) OVER mw AS mx, min(p.subrank) OVER mw AS mn
 FROM players p JOIN matches m USING (match_id)
-WHERE m.match_mode = 'Ranked' AND {FULL} AND m.n_ranked_players = 12
+WHERE m.match_mode = 'Ranked' AND {FULL} AND m.n_ranked_players >= 10 AND p.subrank IS NOT NULL
+WINDOW tw AS (PARTITION BY p.match_id, p.team), mw AS (PARTITION BY p.match_id)
 """)
+c.execute("""CREATE TEMP TABLE rk2 AS SELECT *, count(*) FILTER (subrank = mx) OVER (PARTITION BY match_id) AS n_top,
+                    count(*) FILTER (subrank = mn) OVER (PARTITION BY match_id) AS n_bottom FROM rk""")
 pos = c.sql("""
     SELECT pos, count(*) AS n,
+           avg(CASE WHEN mates < enemies THEN 1.0 WHEN mates = enemies THEN 0.5 ELSE 0.0 END) AS team_weaker,
            avg(CASE WHEN (CASE WHEN team = 0 THEN rank0 - rank1 ELSE rank1 - rank0 END) < 0 THEN 1.0
-                    WHEN rank0 = rank1 THEN 0.5 ELSE 0.0 END) AS team_weaker,
+                    WHEN rank0 = rank1 THEN 0.5 ELSE 0.0 END) AS team_weaker_incl_you,
            avg(won::INT) AS wr
     FROM rk GROUP BY 1 ORDER BY 1""").pl()
 print(pos)
 out["team_weaker_by_rank_order"] = pos.to_dicts()
 print("(video: best player's team is weaker 88%, 3rd 70%, 6th 57%, 7th 40%, 9th 37%, 12th 11%)")
-worst_on_best = c.sql("""SELECT avg((a.team = b.team)::INT) FROM rk a JOIN rk b USING (match_id) WHERE a.pos = 1 AND b.pos = 12""").fetchall()[0][0]
+worst_on_best = c.sql("""SELECT avg((a.team = b.team)::INT) FROM rk2 a JOIN rk2 b USING (match_id) WHERE a.pos = 1 AND b.pos = 12 AND a.n_top = 1 AND b.n_bottom = 1""").fetchall()[0][0]
 out["worst_player_on_best_players_team"] = worst_on_best
 print("worst player lands on the best player's team:", worst_on_best, "(video: 4 in 5)")
 
@@ -32,7 +39,7 @@ fig, ax = plt.subplots(figsize=(7, 3.8))
 bars = ax.bar(pos["pos"], pos["team_weaker"] * 100, width=0.7, color=[RED if v > 0.5 else AQUA for v in pos["team_weaker"]])
 bar_labels(ax, bars, "{:.0f}%")
 ax.axhline(50, color=INK2, lw=1, ls="--"); ax.set_xticks(range(1, 13))
-ax.set_title("Ranked: how often is your team the lower-rated one?"); ax.set_xlabel("your rank order in the lobby (1 = highest rank)")
+ax.set_title("Ranked: how often are your five teammates lower-rated than the enemy six?"); ax.set_xlabel("your rank order in the lobby (1 = highest rank)")
 savefig(fig, "03_team_weaker_by_position")
 
 # --- does the higher-rated team win? ---------------------------------------------
@@ -41,13 +48,13 @@ gap = c.sql(f"""
                 WHEN g < 3 THEN '2 to 3' WHEN g < 5 THEN '3 to 5' ELSE '5+' END AS gap, min(g) AS lo,
            count(*) AS n, avg(better_won) AS better_wr
     FROM (SELECT abs(rank0 - rank1) AS g, ((rank1 > rank0)::INT = winning_team)::INT AS better_won
-          FROM matches WHERE match_mode = 'Ranked' AND {FULL} AND n_ranked_players = 12 AND rank0 <> rank1)
+          FROM matches WHERE match_mode = 'Ranked' AND {FULL} AND n_ranked_players >= 10 AND rank0 <> rank1)
     GROUP BY 1 ORDER BY lo""").pl()
 print(gap)
 out["better_team_wr_by_gap"] = gap.drop("lo").to_dicts()
 summ = c.sql(f"""SELECT count(*) AS n, avg((abs(rank0-rank1) <= 1)::INT) AS within_one, avg(abs(rank0-rank1)) AS mean_gap,
                         avg(CASE WHEN rank0 = rank1 THEN NULL ELSE ((rank1 > rank0)::INT = winning_team)::INT END) AS better_wr
-                 FROM matches WHERE match_mode='Ranked' AND {FULL} AND n_ranked_players = 12""").pl().to_dicts()[0]
+                 FROM matches WHERE match_mode='Ranked' AND {FULL} AND n_ranked_players >= 10""").pl().to_dicts()[0]
 out["ranked_team_gap"] = summ
 print(summ, "(video: 95% within one sub-rank; higher-rated team wins 50.7%; most lopsided ~59%)")
 fig, ax = plt.subplots(figsize=(6.5, 3.8))
@@ -67,10 +74,11 @@ tot_s, tot_c = rep(np.where(has, sr, 0)), rep(has.astype(int))
 t1_s, t1_c = rep(np.where(has & (tm == 1), sr, 0)), rep((has & (tm == 1)).astype(int))
 own_s = np.where(tm == 1, t1_s, tot_s - t1_s); own_c = np.where(tm == 1, t1_c, tot_c - t1_c)
 mates = np.full(len(ms), np.nan); enemies = np.full(len(ms), np.nan)
-okm = (tot_c == 12) & (np.repeat(msize, msize) == 12)
-mates[okm] = (own_s[okm] - sr[okm]) / 5; enemies[okm] = (tot_s[okm] - own_s[okm]) / 6
+okm = (tot_c >= 10) & has & (np.repeat(msize, msize) == 12)
+okm &= (own_c >= 2) & (tot_c - own_c >= 1)
+mates[okm] = (own_s[okm] - sr[okm]) / (own_c[okm] - 1); enemies[okm] = (tot_s[okm] - own_s[okm]) / (tot_c[okm] - own_c[okm])
 M = np.empty(len(ms)); E = np.empty(len(ms)); M[ordm] = mates; E[ordm] = enemies
-streak = d["streak"]; own = d["subrank"].astype(float)
+streak = d["streak"]; own = np.where(d["subrank"] > 0, d["subrank"], np.nan).astype(float)
 base = np.nanmean(M - E)
 out["losers_queue"] = {"baseline_mates_minus_enemies": float(base)}
 for name, mask in {"5+ losses": streak <= -5, "3-4 losses": (streak <= -3) & (streak > -5), "3-4 wins": (streak >= 3) & (streak < 5), "5+ wins": streak >= 5}.items():

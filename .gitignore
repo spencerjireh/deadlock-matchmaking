@@ -6,3 +6,4 @@ __pycache__/
 reference/video*
 .DS_Store
 logs/
+data/prior_tmp/

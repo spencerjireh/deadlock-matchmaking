@@ -148,7 +148,7 @@ for mode in ("Ranked", "Unranked"):
 save("a02_streaks", out)
 
 # figures -----------------------------------------------------------------------
-fig, axes = plt.subplots(1, 2, figsize=(10, 3.8), sharey=True)
+fig, axes = plt.subplots(1, 2, figsize=(12, 3.8), sharey=True)
 for ax, mode in zip(axes, ("Ranked", "Unranked")):
     cur = out[mode]["after_streak_curve"]
     ks = [k for k in cur if k != 0]

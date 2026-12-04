@@ -116,7 +116,8 @@ for mode in ("Unranked", "Ranked"):
     ax.plot(sdf["week"], sdf["one_sided"] * 100, color=MODE_COLOR[mode], marker="o", ms=4, label=MODE_LABEL[mode])
 for day, lab in ((dt.datetime(2026, 9, 16), "Sep 16: comeback souls cut"), (dt.datetime(2026, 10, 30), "Oct 30: comeback bonus raised")):
     ax.axvline(day, color=INK2, lw=1, ls="--"); ax.text(day, ax.get_ylim()[1], " " + lab, fontsize=8, color=INK2, va="top")
-ax.set_title("One-sided games, week by week"); ax.set_ylabel("% of games with a 20% soul lead at minute 20 that held"); ax.legend(loc="lower left")
+ax.set_title("One-sided games, week by week", pad=22); ax.set_ylabel("% of games")
+ax.text(0, 1.02, "Share of games where one team led by 20%+ souls at minute 20 and won", transform=ax.transAxes, fontsize=9, color=INK2); ax.legend(loc="upper left")
 savefig(fig, "04_one_sided_weekly")
 print(wk.filter(wk["match_mode"] == "Ranked").select("week", "n", "one_sided"))
 save("a04_stomps", out)

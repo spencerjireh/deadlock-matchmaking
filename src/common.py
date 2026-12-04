@@ -129,7 +129,7 @@ def style():
         "axes.grid": True, "axes.grid.axis": "y", "grid.color": GRID, "grid.linewidth": 0.6,
         "axes.axisbelow": True, "lines.linewidth": 2, "legend.frameon": False,
         "axes.prop_cycle": mpl.cycler(color=[BLUE, ORANGE, AQUA, YELLOW, MAGENTA, GREEN, VIOLET, RED]),
-        "ytick.major.size": 0, "xtick.major.size": 3,
+        "ytick.major.size": 0, "xtick.major.size": 3, "date.converter": "concise", "figure.constrained_layout.use": True,
     })
     return plt
 
