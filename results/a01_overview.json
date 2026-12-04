@@ -1,0 +1,39 @@
+{
+  "matches": 325703,
+  "players": 1043518,
+  "players_by_mode": {
+    "Ranked": 209210,
+    "Unranked": 950818
+  },
+  "by_mode": {
+    "Unranked": {
+      "matches": 260274,
+      "full_lobbies": 260017,
+      "mean_min": 37.039644887054926,
+      "median_min": 36.7
+    },
+    "Ranked": {
+      "matches": 65429,
+      "full_lobbies": 65214,
+      "mean_min": 36.08150667135369,
+      "median_min": 35.583333333333336
+    }
+  },
+  "ranked_share": 0.20088546927722495,
+  "median_games_Unranked": 3.0,
+  "share_players_ge100_Unranked": 1.051725987518116e-06,
+  "median_games_Ranked": 4.0,
+  "share_players_ge100_Ranked": 4.779886238707519e-06,
+  "team0_winrate": {
+    "Ranked": 0.4965498205906707,
+    "Unranked": 0.5006288050396704
+  },
+  "seasons": [
+    [
+      2,
+      "2026-12-01 17:16:53+00:00",
+      "2026-12-03 14:39:22+00:00",
+      65429
+    ]
+  ]
+}
