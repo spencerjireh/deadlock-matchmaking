@@ -1,12 +1,7 @@
----
-hide:
-  - toc
----
-
 # Is Deadlock matchmaking rigged?
 
 <div class="answer" markdown>
-**Ranked: no.** **Standard: partly.** It makes your next lobby harder after wins and easier after losses.
+**Ranked: no.** **Standard: partly.** Lobbies get harder after wins and easier after losses.
 </div>
 
 {{ heroes() }}
@@ -14,47 +9,42 @@ hide:
 {{ tiles(
   (f.matches | big, "matches"),
   (f.players | big, "players"),
-  (f.ranked_share | pct0, "ranked"),
-  (f.one_sided | one_in, "games one-sided at 20 min"),
-  (f.winner_behind | pct0, "of winners were behind"),
-  (f.break_even | pct0, "win rate holds your rank")
+  (f.ranked_share | pct0, "ranked")
 ) }}
 
 <div class="findings" markdown>
 <div markdown>
 ### [Streaks](streaks.md)
-{{ f.r_ge10_real | num }} ranked players lost ten in a row. Luck predicts {{ f.r_ge10_coin | num }}.
+Ten-loss streaks are rarer than luck predicts.
 </div>
 <div markdown>
 ### [Standard's correction](standard-correction.md)
-After 5+ wins in Standard you win {{ f.s_after5w | mag }} points less than your record predicts.
+After 5+ wins you win {{ f.s_after5w | mag }} points less.
 </div>
 <div markdown>
 ### [Teammates](teammates.md)
-The top player in a lobby has weaker teammates {{ f.top_team_weaker | pct0 }} of the time. That is arithmetic.
+Ranked teams are even. New players tip Standard.
 </div>
 <div markdown>
 ### [Stomps](stomps.md)
-{{ f.winner_down10k | pct0 }} of winners were down 10,000 souls at some point.
+{{ f.one_sided | one_in }} games is one-sided. {{ f.winner_behind | pct0 }} of winners trailed.
 </div>
 <div markdown>
 ### [Smurfs and leavers](smurfs-leavers.md)
-About {{ f.smurf_excess | num }} likely smurfs. A leaver in {{ f.s_leaver | one_in }} Standard games.
+Few smurfs. A leaver in {{ f.s_leaver | one_in }} Standard games.
 </div>
 <div markdown>
 ### [Patches and regions](patches-regions.md)
-One-sided ranked games went from {{ f.r_os_early | pct }} to {{ f.r_os_peak | pct }} after one patch.
+One-sided ranked games: {{ f.r_os_early | pct0 }} to {{ f.r_os_peak | pct0 }} after one patch.
 </div>
 <div markdown>
 ### [Climbing](climbing.md)
-{{ f.losing_up | pct0 }} of players with a losing record still ranked up.
+{{ f.break_even | pct0 }} win rate holds your rank.
 </div>
 <div markdown>
 ### [Predictability](predictability.md)
-Perfect hindsight calls a ranked winner only {{ f.r_predict | pct }} of the time.
+Hindsight calls {{ f.r_predict | pct0 }} of ranked games.
 </div>
 </div>
 
-{{ chart("daily_volume", "Matches per day") }}
-
-{{ f.first_day | day_long }} to {{ f.last_day | day_long }}, from the [Deadlock API](https://deadlock-api.com/). [Methods](methods.md).
+{{ f.first_day | day_short }} to {{ f.last_day | day_long }}. [Methods](methods.md).

@@ -6,13 +6,10 @@ Smurfs are few. Leavers are common, but most leave once the game is lost.
 
 ## Smurfs
 
-Of {{ f.smurf_pool | num }} low-starting ranked accounts, {{ f.smurf_found | num }} won 14+ of their first 20.
-Luck gives {{ f.smurf_luck | num }}. Excess: about {{ f.smurf_excess | num }} ({{ f.smurf_excess_share | pct }}).
+About {{ f.smurf_excess | num }} low-ranked accounts started hotter than luck allows:
+{{ f.smurf_excess_share | pct }} of them.
 
 {{ chart("hot_start", "First 10 ranked games against the next 10") }}
-
-??? note "Method"
-    Low-starting: first visible rank in the bottom four tiers.
 
 ## Leavers
 

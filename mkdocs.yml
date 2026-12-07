@@ -26,8 +26,6 @@ theme:
         name: Switch to dark mode
   features:
     - navigation.footer
-    - navigation.top
-    - toc.follow
 
 nav:
   - Overview: index.md
@@ -41,6 +39,9 @@ nav:
   - Predictability: predictability.md
   - Methods: methods.md
 
+extra:
+  generator: false
+
 markdown_extensions:
   - admonition
   - attr_list
@@ -48,8 +49,6 @@ markdown_extensions:
   - tables
   - pymdownx.details
   - pymdownx.superfences
-  - toc:
-      permalink: true
 
 plugins:
   - search
