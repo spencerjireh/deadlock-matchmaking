@@ -1,4 +1,4 @@
-"""Smurfs and leavers (video chapters 5-6)."""
+"""Smurfs and leavers."""
 from scipy import stats
 
 from common import *  # noqa: F403
@@ -30,14 +30,14 @@ p14 = float(stats.binom.sf(13, 20, 0.5))
 r["luck_expected_low_start"] = r["low_start"] * p14
 r["excess"] = r["low_start_14_of_20"] - r["luck_expected_low_start"]
 out["smurfs"] = r
-print(r, "(video: found 18,718 vs luck 13,200 -> ~5,500 likely smurfs)")
+print(r)
 nxt = c.sql("""SELECT w10, count(*) AS accounts, sum(w11_20) / sum(g11_20) AS next10_wr
                FROM first_games WHERE games = 20 GROUP BY 1 ORDER BY 1""").pl()
 print(nxt)
 out["next10_by_first10"] = nxt.to_dicts()
 hot = c.sql("SELECT sum(w11_20) / sum(g11_20) FROM first_games WHERE games = 20 AND w10 >= 7").fetchall()[0][0]
 out["next10_wr_after_7plus_of_10"] = hot
-print("won >= 7 of first 10 -> next 10 win rate", hot, "(video: about 54%)")
+print("won >= 7 of first 10 -> next 10 win rate", hot)
 fig, ax = plt.subplots(figsize=(6.5, 3.8))
 ax.plot(nxt["w10"], nxt["next10_wr"] * 100, marker="o", color=BLUE)
 ax.axhline(50, color=INK2, lw=1, ls="--"); ax.set_xticks(range(11))
@@ -48,7 +48,7 @@ savefig(fig, "05_hot_start")
 lv = c.sql(f"""SELECT match_mode, count(*) AS games, avg((leavers0 + leavers1 > 0)::INT) AS any_leaver,
                       avg(((leavers0 > 0) <> (leavers1 > 0))::INT) AS one_team_only
                FROM matches WHERE {FULL} GROUP BY 1""").pl()
-print(lv, "(video: ranked 1 in 20, standard 1 in 9)")
+print(lv)
 out["leaver_rate"] = lv.to_dicts()
 wr = c.sql(f"""
     SELECT match_mode,
@@ -64,7 +64,7 @@ out["short_team_wr_by_leave_minute"] = wr.drop("lo").to_dicts()
 tot = c.sql(f"""SELECT match_mode, avg(((CASE WHEN leavers0 > 0 THEN 0 ELSE 1 END) = winning_team)::INT) AS wr
                 FROM matches WHERE {FULL} AND (leavers0 > 0) <> (leavers1 > 0) GROUP BY 1""").fetchall()
 out["short_team_wr"] = dict(tot)
-print(tot, "(video: ranked 12% overall, 5% if first 10 minutes, under 1 in 5 after minute 30)")
+print(tot)
 # caveat check: how late relative to the end do people leave? (rage-quits when already lost)
 late = c.sql(f"""SELECT match_mode, median(duration_s - coalesce(first_leave0, first_leave1)) / 60 AS median_min_before_end,
                         avg((duration_s - coalesce(first_leave0, first_leave1) < 120)::INT) AS within_2min_of_end
@@ -79,4 +79,4 @@ for i, mode in enumerate(("Ranked", "Unranked")):
 ax.set_xticks(x, ["0-10", "10-15", "15-20", "20-30", "30+"]); ax.legend()
 ax.set_title("Win rate of the team that loses a player"); ax.set_xlabel("minute the first player left")
 savefig(fig, "05_leavers")
-save("a05_smurfs_leavers", out)
+save("a05_smurfs_leavers", out, recent_keys=["leaver_rate", "short_team_wr_by_leave_minute", "short_team_wr"])

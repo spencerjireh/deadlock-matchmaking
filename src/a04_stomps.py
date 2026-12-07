@@ -1,5 +1,5 @@
-"""Stomps, snowballing and comebacks from team soul curves (video chapter 4),
-plus the week-by-week one-sided share around the comeback-soul patches (chapter 7)."""
+"""Stomps, snowballing and comebacks from team soul curves,
+plus the week-by-week one-sided share around the comeback-soul patches."""
 from common import *  # noqa: F403
 
 plt = style()
@@ -46,7 +46,6 @@ for mode in ("All", "Ranked", "Unranked"):
         FROM t {w}""").pl().to_dicts()[0]
     out[mode] = r
     print(mode, {k: round(v, 4) if isinstance(v, float) else v for k, v in r.items()})
-print("(video: 1 in 8 one-sided = 12.5%; 1 in 20 stomps; 3 in 4 winners behind at some point; 1 in 5 down 10k+)")
 
 # win rate of the team ahead at minute 20, by lead size
 bins = c.sql("""
@@ -60,7 +59,7 @@ thr = c.sql("""SELECT avg(ahead_won::INT) FILTER (lead20 >= 0.15) AS ge15, avg(a
                       avg(ahead_won::INT) FILTER (lead20 >= 1/0.85 - 1) AS behind15pct, avg(ahead_won::INT) FILTER (lead20 >= 0.25) AS behind20pct
                FROM t WHERE i20 IS NOT NULL""").pl().to_dicts()[0]
 out["thresholds"] = thr
-print("ahead team win rate at lead thresholds:", thr, "(video: 15% behind -> lose 9 in 10; 20% behind -> win 1 in 30)")
+print("ahead team win rate at lead thresholds:", thr)
 
 fig, ax = plt.subplots(figsize=(6.5, 3.8))
 bars = ax.bar(bins["bin"], bins["ahead_wr"] * 100, width=0.6, color=BLUE)
@@ -94,15 +93,16 @@ print(top)
 out["biggest_comebacks"] = [{k: (str(v) if k == "start_time" else v) for k, v in r.items()} for r in top.to_dicts()]
 
 # distribution of the winner's worst deficit
-dd = c.sql("""SELECT least(-worst_deficit, 60000) // 2500 * 2500 AS deficit, count(*) AS n
+dd = c.sql("""SELECT floor(least(-worst_deficit, 60000) / 2500) * 2500 AS deficit, count(*) AS n
               FROM t WHERE worst_deficit < 0 GROUP BY 1 ORDER BY 1""").pl()
+out["comeback_deficit"] = [{"deficit": r["deficit"], "share": r["n"] / out["All"]["games"]} for r in dd.to_dicts()]
 fig, ax = plt.subplots(figsize=(7, 3.6))
 ax.bar(dd["deficit"] / 1000 + 1.25, dd["n"] / out["All"]["games"] * 100, width=2.2, color=AQUA)
 ax.set_title("How far behind were eventual winners at their worst?"); ax.set_xlabel("largest soul deficit of the winning team, thousands (60k+ pooled)")
 ax.set_ylabel("% of all games")
 savefig(fig, "04_comeback_deficit")
 
-# week by week (chapter 7)
+# week by week
 wk = c.sql("""SELECT date_trunc('week', start_time AT TIME ZONE 'UTC') AS week, match_mode, count(*) AS n,
                      avg((lead20 >= 0.20 AND ahead_won)::INT) AS one_sided,
                      avg((worst_deficit < 0)::INT) AS winner_was_behind,
@@ -120,4 +120,4 @@ ax.set_title("One-sided games, week by week", pad=22); ax.set_ylabel("% of games
 ax.text(0, 1.02, "Share of games where one team led by 20%+ souls at minute 20 and won", transform=ax.transAxes, fontsize=9, color=INK2); ax.legend(loc="upper left")
 savefig(fig, "04_one_sided_weekly")
 print(wk.filter(wk["match_mode"] == "Ranked").select("week", "n", "one_sided"))
-save("a04_stomps", out)
+save("a04_stomps", out, recent_keys=["All", "Ranked", "Unranked", "ahead_wr_by_lead20"])

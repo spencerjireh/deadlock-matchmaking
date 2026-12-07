@@ -1,4 +1,4 @@
-"""Experiments beyond the video.
+"""Further experiments.
 
 E1. Is Standard's correction streak-driven or record-driven? Same last-5 record,
     different order (e.g. LLWWW vs WWWLL).

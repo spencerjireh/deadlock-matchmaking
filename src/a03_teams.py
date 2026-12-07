@@ -1,5 +1,5 @@
 """'My team is always worse', loser's-queue teammates, new players, and how
-predictable a game is from the lobby (video chapter 3)."""
+predictable a game is from the lobby."""
 from common import *  # noqa: F403
 
 plt = style()
@@ -30,10 +30,9 @@ pos = c.sql("""
     FROM rk GROUP BY 1 ORDER BY 1""").pl()
 print(pos)
 out["team_weaker_by_rank_order"] = pos.to_dicts()
-print("(video: best player's team is weaker 88%, 3rd 70%, 6th 57%, 7th 40%, 9th 37%, 12th 11%)")
 worst_on_best = c.sql("""SELECT avg((a.team = b.team)::INT) FROM rk2 a JOIN rk2 b USING (match_id) WHERE a.pos = 1 AND b.pos = 12 AND a.n_top = 1 AND b.n_bottom = 1""").fetchall()[0][0]
 out["worst_player_on_best_players_team"] = worst_on_best
-print("worst player lands on the best player's team:", worst_on_best, "(video: 4 in 5)")
+print("worst player lands on the best player's team:", worst_on_best)
 
 fig, ax = plt.subplots(figsize=(7, 3.8))
 bars = ax.bar(pos["pos"], pos["team_weaker"] * 100, width=0.7, color=[RED if v > 0.5 else AQUA for v in pos["team_weaker"]])
@@ -56,12 +55,16 @@ summ = c.sql(f"""SELECT count(*) AS n, avg((abs(rank0-rank1) <= 1)::INT) AS with
                         avg(CASE WHEN rank0 = rank1 THEN NULL ELSE ((rank1 > rank0)::INT = winning_team)::INT END) AS better_wr
                  FROM matches WHERE match_mode='Ranked' AND {FULL} AND n_ranked_players >= 10""").pl().to_dicts()[0]
 out["ranked_team_gap"] = summ
-print(summ, "(video: 95% within one sub-rank; higher-rated team wins 50.7%; most lopsided ~59%)")
+print(summ)
 fig, ax = plt.subplots(figsize=(6.5, 3.8))
 bars = ax.bar(gap["gap"], gap["better_wr"] * 100, width=0.6, color=BLUE)
 bar_labels(ax, bars, "{:.1f}%"); ax.set_ylim(45, 70); ax.axhline(50, color=INK2, lw=1, ls="--")
 ax.set_title("Ranked: does the higher-rated team win?"); ax.set_xlabel("gap between team average ranks, sub-ranks")
 savefig(fig, "03_better_team_winrate")
+
+if RECENT:  # the rest needs each player's whole history
+    save("a03_teams", out, recent_keys=["better_team_wr_by_gap", "ranked_team_gap"])
+    raise SystemExit
 
 # --- loser's queue: are ranked teammates worse after a win streak? -----------------
 d = load_seq("Ranked")
@@ -85,7 +88,6 @@ for name, mask in {"5+ losses": streak <= -5, "3-4 losses": (streak <= -3) & (st
     v = float(np.nanmean((M - E)[mask])); vm = float(np.nanmean((M - own)[mask]))
     out["losers_queue"][name] = {"mates_minus_enemies": v, "mates_minus_you": vm, "n": int(np.isfinite(M[mask]).sum())}
     print(f"ranked, after {name}: teammates minus enemies {v:+.3f} sub-ranks (all games {base:+.3f}); teammates minus you {vm:+.3f}")
-print("(video: after a ranked win streak teammates are 0.01 sub-rank worse)")
 del d
 
 # --- brand new players in Standard -------------------------------------------------
@@ -114,17 +116,17 @@ nw = c.sql("""
     SELECT diff, count(*) AS n, avg(won) AS wr FROM (
         SELECT abs(new0 - new1) AS diff, ((CASE WHEN new0 > new1 THEN 0 ELSE 1 END) = winning_team)::INT AS won
         FROM lob WHERE new0 <> new1) GROUP BY 1 ORDER BY 1""").pl()
-print(nw, "(video: 1 more new player 46%, 2 more 41%, 3 more 36%, 4 more 30%)")
+print(nw)
 out["new_player_team_wr"] = nw.to_dicts()
 one = c.sql("""SELECT count(*) AS n, avg(((CASE WHEN new0 = 1 THEN 0 ELSE 1 END) = winning_team)::INT) AS wr
                FROM lob WHERE new0 + new1 = 1""").pl().to_dicts()[0]
 mix = c.sql("SELECT avg((min_exp < 10 AND max_exp >= 200)::INT) AS new_vs_200, avg((new0 + new1 > 0)::INT) AS any_new FROM lob").pl().to_dicts()[0]
 out["exactly_one_new_player"] = one; out["lobby_mix"] = mix
-print("exactly one new player in lobby:", one, mix, "(video: 46%; 1 in 12 lobbies has a new player and a 200-game player)")
+print("exactly one new player in lobby:", one, mix)
 fig, ax = plt.subplots(figsize=(6, 3.8))
 s4 = nw.filter(nw["diff"] <= 4)
 bars = ax.bar([f"{k} more" for k in s4["diff"]], s4["wr"] * 100, width=0.6, color=ORANGE)
 bar_labels(ax, bars, "{:.1f}%"); ax.axhline(50, color=INK2, lw=1, ls="--"); ax.set_ylim(0, 55)
 ax.set_title("Standard: win rate of the team with more brand-new players"); ax.set_xlabel("extra players in their first 10 games")
 savefig(fig, "03_new_players")
-save("a03_teams", out)
+save("a03_teams", out, recent_keys=["better_team_wr_by_gap", "ranked_team_gap"])

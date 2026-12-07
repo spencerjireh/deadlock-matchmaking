@@ -13,16 +13,19 @@ print(tot)
 n_matches = int(tot["matches"].sum())
 n_players = c.sql("SELECT count(DISTINCT account_id) FROM players WHERE account_id > 0").fetchall()[0][0]
 by_mode_players = dict(c.sql("SELECT match_mode, count(DISTINCT account_id) FROM players WHERE account_id>0 GROUP BY 1").fetchall())
-print(f"matches {n_matches:,}  players {n_players:,}  (video: 15,818,220 / 4.3M)")
+print(f"matches {n_matches:,}  players {n_players:,}  ")
 out.update(matches=n_matches, players=n_players, players_by_mode=by_mode_players,
            by_mode={r["match_mode"]: {k: r[k] for k in ("matches", "full_lobbies", "mean_min", "median_min")}
                     for r in tot.iter_rows(named=True)},
            ranked_share=float(tot.filter(tot["match_mode"] == "Ranked")["matches"][0] / n_matches))
-print("ranked share", out["ranked_share"], "(video: 18%)")
+print("ranked share", out["ranked_share"])
 
 # daily volume
 d = c.sql("""SELECT date_trunc('day', start_time AT TIME ZONE 'UTC') AS day, match_mode, count(*) AS n
              FROM matches GROUP BY 1, 2 ORDER BY 1""").pl()
+out["daily"] = [{"day": str(r["day"])[:10], "match_mode": r["match_mode"], "n": r["n"]} for r in d.to_dicts()]
+rng_ = c.sql("SELECT min(start_time), max(start_time) FROM matches").fetchall()[0]
+out["first_match"], out["last_match"] = str(rng_[0]), str(rng_[1])
 fig, ax = plt.subplots(figsize=(9, 3.6))
 for mode in ("Unranked", "Ranked"):
     s = d.filter(d["match_mode"] == mode)

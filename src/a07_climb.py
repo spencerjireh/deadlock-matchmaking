@@ -1,4 +1,4 @@
-"""Can you climb? Rank points, win-streak bonuses, demotion shields (video chapter 8).
+"""Can you climb? Rank points, win-streak bonuses, demotion shields.
 Season 2 = rank_interval 2."""
 from common import *  # noqa: F403
 
@@ -12,14 +12,14 @@ PLACED = f"{S2} AND calibration_games = 0 AND subrank IS NOT NULL AND player_mat
 win = c.sql(f"""SELECT least(win_streak_before, 6) AS streak, count(*) AS n, avg(flat_after - flat_before) AS gained,
                        mode(flat_after - flat_before) AS typical
                 FROM players WHERE {PLACED} AND won GROUP BY 1 ORDER BY 1""").pl()
-print(win, "(video: 350, then +70/+90/+110/+130 bonus: 420, 440, 460, 480)")
+print(win)
 out["win_points_by_streak"] = win.to_dicts()
 
 loss = c.sql(f"""SELECT count(*) AS losses, avg(desired_change) AS without_shields, avg(flat_after - flat_before) AS actual,
                         avg(shield_used::INT) AS shield_used_share,
                         avg((flat_after - flat_before > desired_change)::INT) AS softened_share
                  FROM players WHERE {PLACED} AND NOT won""").pl().to_dicts()[0]
-print(loss, "(video: -331 without shields, -217 actual, shields on 36% of losses)")
+print(loss)
 out["loss_points"] = loss
 fig, axes = plt.subplots(1, 2, figsize=(10, 3.6))
 bars = axes[0].bar(["none", "1", "2", "3", "4", "5", "6+"][: len(win)], win["gained"], width=0.6, color=AQUA)
@@ -57,12 +57,12 @@ rec = c.sql("""
            avg((end_sub > start_sub)::INT) AS ranked_up, avg((end_pts > start_pts)::INT) AS gained_points,
            avg((plain_pts > 0)::INT) AS would_gain_flat_350, avg(end_pts - start_pts) AS mean_points
     FROM s2 WHERE games >= 20 GROUP BY 1 ORDER BY lo""").pl()
-print(rec, "(video: under 45% -> 28% ranked up; 45-48% -> 78%; 48-50% -> 91%; 50-52% -> 95-98%)")
+print(rec)
 out["ranked_up_by_record"] = rec.drop("lo").to_dicts()
 losing = c.sql("""SELECT count(*) AS players, avg((end_sub > start_sub)::INT) AS ranked_up, avg((end_pts > start_pts)::INT) AS gained_points
                   FROM s2 WHERE games >= 20 AND wins * 2 < games""").pl().to_dicts()[0]
 out["losing_record"] = losing
-print("losing record:", losing, "(video: more than half still ranked up)")
+print("losing record:", losing)
 fig, ax = plt.subplots(figsize=(7.5, 3.8))
 x = np.arange(len(rec))
 bars = ax.bar(x - 0.2, rec["ranked_up"] * 100, width=0.38, color=BLUE, label="finished at a higher sub-rank")
@@ -84,7 +84,7 @@ st = c.sql(f"""
           WHERE k <= 48 GROUP BY 1 HAVING count(*) = 48)
     WHERE w >= 29""").pl().to_dicts()[0]
 out["first_48_at_60pct"] = st
-print(st, "(video: 8,751 stretches, 100% ranked up, about +7,000 points)")
+print(st)
 
 # break-even win rate implied by the point system
 be = c.sql(f"""SELECT avg(flat_after - flat_before) FILTER (won) AS avg_win, avg(flat_after - flat_before) FILTER (NOT won) AS avg_loss

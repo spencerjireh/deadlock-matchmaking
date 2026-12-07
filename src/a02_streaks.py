@@ -1,7 +1,7 @@
-"""Forced 50% / loser's queue: streak tests (video chapters 1-2).
+"""Forced 50% / loser's queue: streak tests.
 
 1. Pure coin flips: how common are long losing streaks in 100 games?
-2. FrankyDL's test at scale: what share of losing streaks start right after a win streak?
+2. What share of losing streaks start right after a win streak?
 3. Replay every player as coin flips at their own win rate: long-streak counts real vs luck.
 4. The game after a streak: win rate beyond what the player's own record predicts.
 5. How strong is the next lobby (other 11 players' long-run win rate) by streak going in?
@@ -20,7 +20,7 @@ flips = rng.random((10_000, 100)) < 0.5
 first = np.zeros(flips.size, bool); first[::100] = True
 mls = max_loss_streak(first, flips.ravel())
 out["coin_100_games"] = {f"ge{k}": float((mls >= k).mean()) for k in (5, 6, 7, 10)}
-print("coin flips, 100 games:", out["coin_100_games"], "(video: 82% >=5, a third >=7, 1 in 20 >=10)")
+print("coin flips, 100 games:", out["coin_100_games"])
 
 
 def shuffle_within_player(d, rng):
@@ -30,7 +30,7 @@ def shuffle_within_player(d, rng):
     return d["won"][perm]
 
 
-def franky(first, won, min_loss=3, min_win=3):
+def after_win_share(first, won, min_loss=3, min_win=3):
     """Losing streaks of >= min_loss; share that begin right after a win streak >= min_win."""
     rl = run_lengths(first, won)
     n = len(won)
@@ -51,11 +51,11 @@ for mode in ("Ranked", "Unranked"):
     shuf = [shuffle_within_player(d, rng) for _ in range(3)]
 
     # 2 -----------------------------------------------------------------------
-    o["franky"] = {}
+    o["after_win_streak"] = {}
     for ml, mw in ((2, 2), (3, 3), (3, 2), (4, 3), (5, 3)):
-        k, share = franky(firstm, won, ml, mw)
-        null = float(np.mean([franky(firstm, s, ml, mw)[1] for s in shuf]))
-        o["franky"][f"loss>={ml}_after_win>={mw}"] = {"streaks": k, "real": share, "shuffled": null}
+        k, share = after_win_share(firstm, won, ml, mw)
+        null = float(np.mean([after_win_share(firstm, s, ml, mw)[1] for s in shuf]))
+        o["after_win_streak"][f"loss>={ml}_after_win>={mw}"] = {"streaks": k, "real": share, "shuffled": null}
         print(mode, f"losing streaks >= {ml}: {k:,}; start after win streak >= {mw}: real {share:.3f} vs luck {null:.3f}")
 
     # 3 -----------------------------------------------------------------------
@@ -145,7 +145,7 @@ for mode in ("Ranked", "Unranked"):
     del d
     sys.stdout.flush()
 
-save("a02_streaks", out)
+save("a02_streaks", out, recent_keys=["Ranked", "Unranked"])
 
 # figures -----------------------------------------------------------------------
 fig, axes = plt.subplots(1, 2, figsize=(12, 3.8), sharey=True)

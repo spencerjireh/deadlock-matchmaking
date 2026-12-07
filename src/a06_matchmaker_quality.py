@@ -1,5 +1,5 @@
 """Did the matchmaker itself change? Rank gap by week, region and hour; heroes on the
-losing side of ranked stomps (video chapter 7)."""
+losing side of ranked stomps."""
 import json
 import urllib.request
 
@@ -46,7 +46,7 @@ out["region_coverage"] = cov
 reg = c.sql("""SELECT reg, count(*) AS matches, count(*) FILTER (match_mode = 'Ranked' AND n_ranked_players >= 10) AS ranked,
                       avg(abs(rank0 - rank1)) FILTER (match_mode = 'Ranked' AND n_ranked_players >= 10) AS gap
                FROM mr GROUP BY 1 ORDER BY gap""").pl()
-print("region coverage", cov); print(reg, "(video: NA 0.26, Europe 0.29, Asia 0.65, South America 0.70, Oceania 0.73)")
+print("region coverage", cov); print(reg)
 out["region_gap"] = reg.to_dicts()
 fig, ax = plt.subplots(figsize=(7, 3.6))
 bars = ax.bar(reg["reg"], reg["gap"], width=0.6, color=BLUE); bar_labels(ax, bars, "{:.2f}")
@@ -68,7 +68,7 @@ ax.set_xticks(range(0, 24, 3)); ax.set_ylim(0, None); ax.legend(ncol=3)
 ax.set_title("Ranked: team rank gap by local hour of day"); ax.set_xlabel("approximate local hour"); ax.set_ylabel("mean gap, sub-ranks")
 savefig(fig, "06_gap_hour")
 na = dict(zip(frames[0][1]["h"], frames[0][1]["gap"]))
-print("NA gap at 18h", na.get(18), "at 5h", na.get(5), "(video: 0.30 at 6pm vs 0.47 at 5am)")
+print("NA gap at 18h", na.get(18), "at 5h", na.get(5))
 
 # heroes on the losing side of ranked stomps
 heroes = {h["id"]: h["name"] for h in json.load(urllib.request.urlopen(
@@ -86,7 +86,7 @@ hs = c.sql(f"""
     LEFT JOIN st USING (match_id) GROUP BY 1 HAVING count(*) > 20000""").pl()
 hs = hs.with_columns((hs["stomped"] / hs["picks"]).alias("stomped_rate")).sort("stomped_rate", descending=True)
 hs = hs.with_columns(hs["hero_id"].map_elements(lambda i: heroes.get(i, str(i)), return_dtype=str).alias("hero"))
-print(hs.head(8), "(video: Baba, Nurse Harrow, Solomon, Violet, Deadman Danny)")
+print(hs.head(8))
 out["stomped_heroes"] = hs.select("hero", "picks", "stomped_rate", "wr").to_dicts()
 top = hs.head(15)
 fig, ax = plt.subplots(figsize=(6.5, 4.5))
@@ -94,4 +94,4 @@ ax.barh(top["hero"][::-1], top["stomped_rate"][::-1] * 100, height=0.6, color=BL
 ax.grid(axis="x"); ax.grid(axis="y", visible=False)
 ax.set_title("Ranked: share of a hero's games spent on the losing side of a one-sided game"); ax.set_xlabel("% of that hero's ranked games")
 savefig(fig, "06_stomped_heroes")
-save("a06_matchmaker_quality", out)
+save("a06_matchmaker_quality", out, recent_keys=["region_gap", "hour_gap"])

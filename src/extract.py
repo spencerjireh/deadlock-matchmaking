@@ -98,7 +98,15 @@ def main() -> None:
     if a.limit:
         files = files[: a.limit]
     print(f"{len(files)} files to consider", flush=True)
-    done = rows = 0
+    if not a.limit:
+        # The lake folds hourly delta files into base files under new names. Drop local
+        # copies of files that are no longer listed so they do not pile up.
+        keep = {f["key"].split("match_player/")[1].replace("/", "__") for f in files}
+        stale = [p for p in RAW.glob("*.parquet") if p.name not in keep]
+        for p in stale:
+            p.unlink()
+        print(f"removed {len(stale)} local files no longer in the manifest", flush=True)
+    done = rows = failed = 0
     t0 = time.time()
     with ThreadPoolExecutor(a.workers) as ex:
         futs = [ex.submit(pull, f) for f in files]
@@ -107,12 +115,15 @@ def main() -> None:
                 name, n, secs = fut.result()
             except Exception as e:
                 print("FAILED", e, file=sys.stderr, flush=True)
+                failed += 1
                 continue
             done += 1
             rows += max(n, 0)
             if done % 20 == 0 or done == len(files):
                 print(f"{done}/{len(files)} files, {rows/1e6:.1f}M new rows, "
                       f"{time.time()-t0:.0f}s", flush=True)
+    if failed:
+        sys.exit(f"{failed} files could not be downloaded; run again to retry them")
 
 
 if __name__ == "__main__":

@@ -1,9 +1,7 @@
-data/raw/
-data/derived/
 *.tmp
 .venv/
 __pycache__/
-reference/video*
 .DS_Store
 logs/
-data/prior_tmp/
+site/
+data/

@@ -1,0 +1,82 @@
+{
+  "leaver_rate": [
+    {
+      "match_mode": "Ranked",
+      "games": 1090782,
+      "any_leaver": 0.0462173009822311,
+      "one_team_only": 0.04589734704093027
+    },
+    {
+      "match_mode": "Unranked",
+      "games": 5840137,
+      "any_leaver": 0.1119929207140175,
+      "one_team_only": 0.10908511221568946
+    }
+  ],
+  "short_team_wr_by_leave_minute": [
+    {
+      "match_mode": "Ranked",
+      "minute": "0-10",
+      "n": 3549,
+      "short_team_wr": 0.03663003663003663
+    },
+    {
+      "match_mode": "Ranked",
+      "minute": "10-15",
+      "n": 8858,
+      "short_team_wr": 0.06649356513885753
+    },
+    {
+      "match_mode": "Ranked",
+      "minute": "15-20",
+      "n": 9417,
+      "short_team_wr": 0.08728894552405225
+    },
+    {
+      "match_mode": "Ranked",
+      "minute": "20-30",
+      "n": 17015,
+      "short_team_wr": 0.11125477519835439
+    },
+    {
+      "match_mode": "Ranked",
+      "minute": "30+",
+      "n": 11225,
+      "short_team_wr": 0.19367483296213808
+    },
+    {
+      "match_mode": "Unranked",
+      "minute": "0-10",
+      "n": 43093,
+      "short_team_wr": 0.08344742765646393
+    },
+    {
+      "match_mode": "Unranked",
+      "minute": "10-15",
+      "n": 112191,
+      "short_team_wr": 0.1141713684698416
+    },
+    {
+      "match_mode": "Unranked",
+      "minute": "15-20",
+      "n": 121057,
+      "short_team_wr": 0.1327639046069207
+    },
+    {
+      "match_mode": "Unranked",
+      "minute": "20-30",
+      "n": 208770,
+      "short_team_wr": 0.15733582411265987
+    },
+    {
+      "match_mode": "Unranked",
+      "minute": "30+",
+      "n": 151961,
+      "short_team_wr": 0.21376537401043688
+    }
+  ],
+  "short_team_wr": {
+    "Ranked": 0.11201661872802812,
+    "Unranked": 0.15352738779918126
+  }
+}

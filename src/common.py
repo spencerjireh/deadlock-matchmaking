@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 
 import duckdb
@@ -13,6 +14,10 @@ FIG = ROOT / "figures"
 RES = ROOT / "results"
 PLAYERS = f"read_parquet('{DER}/players/*.parquet')"
 MATCHES = f"read_parquet('{DER}/matches/*.parquet')"
+# DL_WINDOW=recent restricts every analysis to the last 30 days of data. Results then go
+# to results/recent/ and no figures are written.
+RECENT = os.environ.get("DL_WINDOW") == "recent"
+RECENT_DAYS = 30
 # Only full 6v6 lobbies count as "games" in the analyses
 FULL = "n0 = 6 AND n1 = 6"
 
@@ -20,14 +25,24 @@ FULL = "n0 = 6 AND n1 = 6"
 def con() -> duckdb.DuckDBPyConnection:
     c = duckdb.connect()
     c.execute(f"SET memory_limit='10GB'; SET temp_directory='{DER}/tmp'; SET enable_progress_bar=false; SET TimeZone='UTC'")
-    c.execute(f"CREATE VIEW players AS SELECT * FROM {PLAYERS}")
-    c.execute(f"CREATE VIEW matches AS SELECT * FROM {MATCHES}")
+    w = ""
+    if RECENT:
+        last = c.sql(f"SELECT max(start_time) FROM {MATCHES}").fetchall()[0][0]
+        w = f" WHERE start_time >= TIMESTAMPTZ '{last}' - INTERVAL {RECENT_DAYS} DAY"
+    c.execute(f"CREATE VIEW players AS SELECT * FROM {PLAYERS}{w}")
+    c.execute(f"CREATE VIEW matches AS SELECT * FROM {MATCHES}{w}")
     return c
 
 
-def save(name: str, obj: dict) -> None:
-    RES.mkdir(exist_ok=True)
-    (RES / f"{name}.json").write_text(json.dumps(obj, indent=2, default=float))
+def save(name: str, obj: dict, recent_keys: list[str] | None = None) -> None:
+    """Write results. In the recent window only `recent_keys` are kept: the parts of an
+    analysis that still mean the same thing on a 30-day slice."""
+    out = RES
+    if RECENT:
+        out = RES / "recent"
+        obj = {k: obj[k] for k in (recent_keys or []) if k in obj}
+    out.mkdir(parents=True, exist_ok=True)
+    (out / f"{name}.json").write_text(json.dumps(obj, indent=2, default=float))
 
 
 def load_seq(mode: str, refresh: bool = False) -> dict[str, np.ndarray]:
@@ -40,7 +55,7 @@ def load_seq(mode: str, refresh: bool = False) -> dict[str, np.ndarray]:
     wins (player's total wins), streak (signed streak going INTO the game:
     +k after k straight wins, -k after k straight losses, 0 for first game).
     """
-    cache = DER / f"seq_{mode}.npz"
+    cache = DER / f"seq_{mode}{'_recent' if RECENT else ''}.npz"
     if cache.exists() and not refresh:
         return dict(np.load(cache))
     c = con()
@@ -135,9 +150,10 @@ def style():
 
 
 def savefig(fig, name: str) -> None:
-    FIG.mkdir(exist_ok=True)
-    fig.savefig(FIG / f"{name}.png")
     import matplotlib.pyplot as plt
+    if not RECENT:
+        FIG.mkdir(exist_ok=True)
+        fig.savefig(FIG / f"{name}.png")
     plt.close(fig)
 
 

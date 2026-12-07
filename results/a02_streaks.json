@@ -8,7 +8,7 @@
   "Ranked": {
     "player_games": 36787863,
     "players": 763126,
-    "franky": {
+    "after_win_streak": {
       "loss>=2_after_win>=2": {
         "streaks": 4553183,
         "real": 0.46637440225881543,
@@ -220,7 +220,7 @@
   "Unranked": {
     "player_games": 167346665,
     "players": 4425352,
-    "franky": {
+    "after_win_streak": {
       "loss>=2_after_win>=2": {
         "streaks": 21305155,
         "real": 0.46184526702575035,
