@@ -1,0 +1,68 @@
+site_name: Is Deadlock matchmaking rigged?
+site_description: Every Ranked and Standard Deadlock match since the July 30 matchmaking update, tested against luck.
+site_url: https://spencerjireh.github.io/deadlock-matchmaking/
+site_author: spencerjireh
+repo_url: https://github.com/spencerjireh/deadlock-matchmaking
+repo_name: spencerjireh/deadlock-matchmaking
+edit_uri: ""
+
+theme:
+  name: material
+  font: false
+  icon:
+    logo: material/chart-bell-curve
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/weather-night
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/weather-sunny
+        name: Switch to light mode
+  features:
+    - navigation.footer
+    - navigation.top
+    - toc.follow
+
+nav:
+  - Overview: index.md
+  - Losing streaks and forced 50%: streaks.md
+  - What Standard does after wins and losses: standard-correction.md
+  - Teammates and new players: teammates.md
+  - Stomps and comebacks: stomps.md
+  - Smurfs and leavers: smurfs-leavers.md
+  - Patches, regions and time of day: patches-regions.md
+  - Climbing in Ranked: climbing.md
+  - How predictable is a game?: predictability.md
+  - Methods and caveats: methods.md
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - pymdownx.details
+  - pymdownx.superfences
+  - toc:
+      permalink: true
+
+plugins:
+  - search
+  - macros:
+      module_name: site_macros
+      on_undefined: strict
+
+extra_css:
+  - assets/css/extra.css
+extra_javascript:
+  - assets/vendor/vega.min.js
+  - assets/vendor/vega-lite.min.js
+  - assets/vendor/vega-embed.min.js
+  - assets/js/charts.js
