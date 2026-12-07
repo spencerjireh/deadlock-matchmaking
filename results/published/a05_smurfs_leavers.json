@@ -1,0 +1,160 @@
+{
+  "smurfs": {
+    "accounts_20_games": 371465,
+    "low_start": 242694,
+    "low_start_14_of_20": 19589,
+    "any_14_of_20": 30424,
+    "luck_expected_low_start": 13993.52954864502,
+    "excess": 5595.4704513549805
+  },
+  "next10_by_first10": [
+    {
+      "w10": 0.0,
+      "accounts": 747,
+      "next10_wr": 0.4497991967871486
+    },
+    {
+      "w10": 1.0,
+      "accounts": 5487,
+      "next10_wr": 0.4616183706943685
+    },
+    {
+      "w10": 2.0,
+      "accounts": 20420,
+      "next10_wr": 0.4780558276199804
+    },
+    {
+      "w10": 3.0,
+      "accounts": 47244,
+      "next10_wr": 0.48706079078824827
+    },
+    {
+      "w10": 4.0,
+      "accounts": 74993,
+      "next10_wr": 0.4951288786953449
+    },
+    {
+      "w10": 5.0,
+      "accounts": 85296,
+      "next10_wr": 0.5058982836240855
+    },
+    {
+      "w10": 6.0,
+      "accounts": 70661,
+      "next10_wr": 0.5149092144181373
+    },
+    {
+      "w10": 7.0,
+      "accounts": 42619,
+      "next10_wr": 0.527234332105399
+    },
+    {
+      "w10": 8.0,
+      "accounts": 18286,
+      "next10_wr": 0.5404024937110358
+    },
+    {
+      "w10": 9.0,
+      "accounts": 4995,
+      "next10_wr": 0.5629429429429429
+    },
+    {
+      "w10": 10.0,
+      "accounts": 717,
+      "next10_wr": 0.5972105997210599
+    }
+  ],
+  "next10_wr_after_7plus_of_10": 0.5342795382560007,
+  "leaver_rate": [
+    {
+      "match_mode": "Ranked",
+      "games": 3053603,
+      "any_leaver": 0.04674903712106649,
+      "one_team_only": 0.04635802361996631
+    },
+    {
+      "match_mode": "Unranked",
+      "games": 13928345,
+      "any_leaver": 0.11141589327375219,
+      "one_team_only": 0.10840900336687524
+    }
+  ],
+  "short_team_wr_by_leave_minute": [
+    {
+      "match_mode": "Ranked",
+      "minute": "0-10",
+      "n": 9078,
+      "short_team_wr": 0.04990085922009253
+    },
+    {
+      "match_mode": "Ranked",
+      "minute": "10-15",
+      "n": 22840,
+      "short_team_wr": 0.08323117338003502
+    },
+    {
+      "match_mode": "Ranked",
+      "minute": "15-20",
+      "n": 25535,
+      "short_team_wr": 0.09919718034070883
+    },
+    {
+      "match_mode": "Ranked",
+      "minute": "20-30",
+      "n": 49357,
+      "short_team_wr": 0.117308588447434
+    },
+    {
+      "match_mode": "Ranked",
+      "minute": "30+",
+      "n": 34749,
+      "short_team_wr": 0.19076807965696854
+    },
+    {
+      "match_mode": "Unranked",
+      "minute": "0-10",
+      "n": 99283,
+      "short_team_wr": 0.09191905965774604
+    },
+    {
+      "match_mode": "Unranked",
+      "minute": "10-15",
+      "n": 262854,
+      "short_team_wr": 0.1242172460757683
+    },
+    {
+      "match_mode": "Unranked",
+      "minute": "15-20",
+      "n": 286792,
+      "short_team_wr": 0.13933094368043739
+    },
+    {
+      "match_mode": "Unranked",
+      "minute": "20-30",
+      "n": 499694,
+      "short_team_wr": 0.16004594812024958
+    },
+    {
+      "match_mode": "Unranked",
+      "minute": "30+",
+      "n": 361335,
+      "short_team_wr": 0.2122047407530408
+    }
+  ],
+  "short_team_wr": {
+    "Ranked": 0.12225291221328209,
+    "Unranked": 0.15787657669948435
+  },
+  "leave_timing": [
+    {
+      "match_mode": "Ranked",
+      "median_min_before_end": 3.316666666666667,
+      "within_2min_of_end": 0.32338459582223666
+    },
+    {
+      "match_mode": "Unranked",
+      "median_min_before_end": 5.75,
+      "within_2min_of_end": 0.18996952233108472
+    }
+  ]
+}
