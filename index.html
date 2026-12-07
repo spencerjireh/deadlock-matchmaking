@@ -594,65 +594,1012 @@
 <div class="ranked">
 <p><span>Ranked</span>
 <strong>No</strong></p>
-<p>Fair teams. Win and you climb.</p>
+<p>Teams are evenly matched, and a winning record gains rank.</p>
 </div>
 <div class="standard">
 <p><span>Standard</span>
 <strong>Partly</strong></p>
-<p>Win a few and your next game gets harder.</p>
+<p>Lobby difficulty rises after wins and falls after losses.</p>
 </div>
 </div>
 <h2 id="the-game-gives-me-losing-streaks">"The game gives me losing streaks"</h2>
 <p><span class="v no">False</span></p>
-<p class="say">Losing 10 in a row happens less often than it would by pure luck.</p>
+<p class="say">Fewer players lost 10 games in a row than chance alone would produce. Long losing streaks are a normal result of playing many games.</p>
 <figure class="chart"><figcaption>Players who lost 10 or more in a row</figcaption><div class="vl-chart" data-chart="streak10"></div></figure>
 
+<details class="more">
+<summary>Data and method</summary>
+<p>Method: each player's longest losing streak, from their games in time order. Chance baseline: the same number of games simulated as coin flips weighted by the player's own win rate, averaged over five runs.</p>
+<div class="raw">
+<table>
+<thead>
+<tr>
+<th>Mode</th>
+<th>Longest streak</th>
+<th>Real players</th>
+<th>Expected from luck</th>
+<th>Real as % of luck</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ranked</td>
+<td>5+ losses in a row</td>
+<td>269,283</td>
+<td>281,067</td>
+<td>96</td>
+</tr>
+<tr>
+<td>Ranked</td>
+<td>7+ losses in a row</td>
+<td>109,103</td>
+<td>122,781</td>
+<td>89</td>
+</tr>
+<tr>
+<td>Ranked</td>
+<td>10+ losses in a row</td>
+<td>19,678</td>
+<td>25,796</td>
+<td>76</td>
+</tr>
+<tr>
+<td>Ranked</td>
+<td>15+ losses in a row</td>
+<td>903</td>
+<td>1,711</td>
+<td>53</td>
+</tr>
+<tr>
+<td>Standard</td>
+<td>5+ losses in a row</td>
+<td>1,171,992</td>
+<td>1,413,422</td>
+<td>83</td>
+</tr>
+<tr>
+<td>Standard</td>
+<td>7+ losses in a row</td>
+<td>326,725</td>
+<td>561,913</td>
+<td>58</td>
+</tr>
+<tr>
+<td>Standard</td>
+<td>10+ losses in a row</td>
+<td>33,098</td>
+<td>98,986</td>
+<td>33</td>
+</tr>
+<tr>
+<td>Standard</td>
+<td>15+ losses in a row</td>
+<td>787</td>
+<td>5,292</td>
+<td>15</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p class="src">Source: <a href="https://github.com/spencerjireh/deadlock-matchmaking/blob/main/src/a02_streaks.py">a02_streaks.py</a> · <a href="https://github.com/spencerjireh/deadlock-matchmaking/blob/main/results/a02_streaks.json">a02_streaks.json</a></p>
+</details>
 <h2 id="it-makes-me-lose-after-i-win">"It makes me lose after I win"</h2>
 <p><span class="v yes">True in Standard</span></p>
-<p class="say">After a win streak, Standard puts you in a tougher game. After a losing streak, an easier one. Ranked doesn't do this.</p>
+<p class="say">In Standard, the game after a win streak is played against a stronger lobby, and the win rate falls below the player's average. After a losing streak the reverse happens. Ranked shows no such adjustment.</p>
 <figure class="chart"><figcaption>Your chance of winning the next game</figcaption><div class="vl-chart" data-chart="after5"></div></figure>
 
+<details class="more">
+<summary>Data and method</summary>
+<p>Method: win rate in the game following a streak, minus the win rate expected from the player's overall record. Zero means the streak had no effect. Negative streak values are consecutive losses.</p>
+<figure class="chart">
+<figcaption>By exact streak length</figcaption>
+<div class="vl-chart" data-chart="after_streak"></div>
+</figure>
+<div class="raw">
+<table>
+<thead>
+<tr>
+<th>Mode</th>
+<th>Coming off</th>
+<th>Points vs own record</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ranked</td>
+<td>8 losses in a row</td>
+<td>−2.14</td>
+</tr>
+<tr>
+<td>Ranked</td>
+<td>7 losses in a row</td>
+<td>−2.04</td>
+</tr>
+<tr>
+<td>Ranked</td>
+<td>6 losses in a row</td>
+<td>−1.87</td>
+</tr>
+<tr>
+<td>Ranked</td>
+<td>5 losses in a row</td>
+<td>−1.69</td>
+</tr>
+<tr>
+<td>Ranked</td>
+<td>4 losses in a row</td>
+<td>−1.68</td>
+</tr>
+<tr>
+<td>Ranked</td>
+<td>3 losses in a row</td>
+<td>−1.46</td>
+</tr>
+<tr>
+<td>Ranked</td>
+<td>2 losses in a row</td>
+<td>−1.29</td>
+</tr>
+<tr>
+<td>Ranked</td>
+<td>1 loss in a row</td>
+<td>−0.96</td>
+</tr>
+<tr>
+<td>Ranked</td>
+<td>1 win in a row</td>
+<td>+0.86</td>
+</tr>
+<tr>
+<td>Ranked</td>
+<td>2 wins in a row</td>
+<td>+1.29</td>
+</tr>
+<tr>
+<td>Ranked</td>
+<td>3 wins in a row</td>
+<td>+1.57</td>
+</tr>
+<tr>
+<td>Ranked</td>
+<td>4 wins in a row</td>
+<td>+1.92</td>
+</tr>
+<tr>
+<td>Ranked</td>
+<td>5 wins in a row</td>
+<td>+2.18</td>
+</tr>
+<tr>
+<td>Ranked</td>
+<td>6 wins in a row</td>
+<td>+2.65</td>
+</tr>
+<tr>
+<td>Ranked</td>
+<td>7 wins in a row</td>
+<td>+3.06</td>
+</tr>
+<tr>
+<td>Ranked</td>
+<td>8 wins in a row</td>
+<td>+3.52</td>
+</tr>
+<tr>
+<td>Standard</td>
+<td>8 losses in a row</td>
+<td>+3.43</td>
+</tr>
+<tr>
+<td>Standard</td>
+<td>7 losses in a row</td>
+<td>+3.73</td>
+</tr>
+<tr>
+<td>Standard</td>
+<td>6 losses in a row</td>
+<td>+4.07</td>
+</tr>
+<tr>
+<td>Standard</td>
+<td>5 losses in a row</td>
+<td>+4.26</td>
+</tr>
+<tr>
+<td>Standard</td>
+<td>4 losses in a row</td>
+<td>+4.09</td>
+</tr>
+<tr>
+<td>Standard</td>
+<td>3 losses in a row</td>
+<td>+3.46</td>
+</tr>
+<tr>
+<td>Standard</td>
+<td>2 losses in a row</td>
+<td>+2.25</td>
+</tr>
+<tr>
+<td>Standard</td>
+<td>1 loss in a row</td>
+<td>+0.21</td>
+</tr>
+<tr>
+<td>Standard</td>
+<td>1 win in a row</td>
+<td>+0.10</td>
+</tr>
+<tr>
+<td>Standard</td>
+<td>2 wins in a row</td>
+<td>−2.17</td>
+</tr>
+<tr>
+<td>Standard</td>
+<td>3 wins in a row</td>
+<td>−3.61</td>
+</tr>
+<tr>
+<td>Standard</td>
+<td>4 wins in a row</td>
+<td>−4.42</td>
+</tr>
+<tr>
+<td>Standard</td>
+<td>5 wins in a row</td>
+<td>−4.79</td>
+</tr>
+<tr>
+<td>Standard</td>
+<td>6 wins in a row</td>
+<td>−4.51</td>
+</tr>
+<tr>
+<td>Standard</td>
+<td>7 wins in a row</td>
+<td>−4.18</td>
+</tr>
+<tr>
+<td>Standard</td>
+<td>8 wins in a row</td>
+<td>−3.92</td>
+</tr>
+</tbody>
+</table>
+</div>
+<figure class="chart">
+<figcaption>Same 3-2 record in the last five, different order</figcaption>
+<div class="vl-chart" data-chart="last5_order"></div>
+</figure>
+<p class="src">Source: <a href="https://github.com/spencerjireh/deadlock-matchmaking/blob/main/src/a02_streaks.py">a02_streaks.py</a> · <a href="https://github.com/spencerjireh/deadlock-matchmaking/blob/main/results/a02_streaks.json">a02_streaks.json</a> · <a href="https://github.com/spencerjireh/deadlock-matchmaking/blob/main/src/a08_experiments.py">a08_experiments.py</a> · <a href="https://github.com/spencerjireh/deadlock-matchmaking/blob/main/results/a08_experiments.json">a08_experiments.json</a></p>
+</details>
 <h2 id="my-teammates-are-always-worse">"My teammates are always worse"</h2>
 <p><span class="v no">False</span></p>
-<p class="say">Teams are balanced. If you're the best player in the game, your teammates have to be weaker to make it fair.</p>
+<p class="say">Teams are balanced on average rank. The highest-ranked player in a lobby is therefore placed with lower-ranked teammates, and the lowest-ranked player with higher-ranked ones.</p>
 <figure class="chart"><figcaption>How often your teammates are ranked lower than your opponents</figcaption><div class="vl-chart" data-chart="team_weaker"></div></figure>
 
+<details class="more">
+<summary>Data and method</summary>
+<p>Method: 2.6 million ranked games in which at least 10 of 12 players had a visible rank. Players are ordered by rank within the lobby; the average rank of a player's five teammates is compared with that of the six opponents.</p>
+<div class="raw">
+<table>
+<thead>
+<tr>
+<th>Rank order</th>
+<th>Teammates lower-rated, % of games</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>78.7</td>
+</tr>
+<tr>
+<td>2</td>
+<td>70.5</td>
+</tr>
+<tr>
+<td>3</td>
+<td>65.0</td>
+</tr>
+<tr>
+<td>4</td>
+<td>61.0</td>
+</tr>
+<tr>
+<td>5</td>
+<td>56.3</td>
+</tr>
+<tr>
+<td>6</td>
+<td>52.5</td>
+</tr>
+<tr>
+<td>7</td>
+<td>47.6</td>
+</tr>
+<tr>
+<td>8</td>
+<td>43.3</td>
+</tr>
+<tr>
+<td>9</td>
+<td>37.6</td>
+</tr>
+<tr>
+<td>10</td>
+<td>30.9</td>
+</tr>
+<tr>
+<td>11</td>
+<td>23.2</td>
+</tr>
+<tr>
+<td>12</td>
+<td>15.9</td>
+</tr>
+</tbody>
+</table>
+</div>
+<figure class="chart">
+<figcaption>Win rate of the higher-ranked team, by rank gap in sub-ranks</figcaption>
+<div class="vl-chart" data-chart="better_team"></div>
+</figure>
+<div class="raw">
+<table>
+<thead>
+<tr>
+<th>Rank gap</th>
+<th>Higher-rated team wins, %</th>
+<th>Matches</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>under 0.5</td>
+<td>50.2</td>
+<td>1,537,860</td>
+</tr>
+<tr>
+<td>0.5 to 1</td>
+<td>51.4</td>
+<td>485,511</td>
+</tr>
+<tr>
+<td>1 to 2</td>
+<td>53.8</td>
+<td>128,547</td>
+</tr>
+<tr>
+<td>2 to 3</td>
+<td>56.2</td>
+<td>17,090</td>
+</tr>
+<tr>
+<td>3 to 5</td>
+<td>56.5</td>
+<td>4,075</td>
+</tr>
+<tr>
+<td>5+</td>
+<td>61.3</td>
+<td>248</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>In 95% of ranked games the teams' average ranks differ by less than one sub-rank. Each rank contains six sub-ranks.</p>
+<p class="src">Source: <a href="https://github.com/spencerjireh/deadlock-matchmaking/blob/main/src/a03_teams.py">a03_teams.py</a> · <a href="https://github.com/spencerjireh/deadlock-matchmaking/blob/main/results/a03_teams.json">a03_teams.json</a></p>
+</details>
 <h2 id="new-players-decide-games">"New players decide games"</h2>
 <p><span class="v yes">True in Standard</span></p>
-<p class="say">The team with one more new player wins only 43% of the time. With two more, 35%.</p>
+<p class="say">A team with one more new player than its opponent wins 43% of games. With two more, it wins 35%.</p>
 <figure class="chart"><figcaption>Win rate of the team with more new players</figcaption><div class="vl-chart" data-chart="new_players"></div></figure>
 
+<details class="more">
+<summary>Data and method</summary>
+<p>Method: a new player is an account in its first ten games. Standard games in which the two teams had different numbers of new players.</p>
+<div class="raw">
+<table>
+<thead>
+<tr>
+<th>Extra new players</th>
+<th>Win rate, %</th>
+<th>Matches</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 more</td>
+<td>42.9</td>
+<td>3,361,970</td>
+</tr>
+<tr>
+<td>2 more</td>
+<td>35.0</td>
+<td>1,010,508</td>
+</tr>
+<tr>
+<td>3 more</td>
+<td>27.7</td>
+<td>312,080</td>
+</tr>
+<tr>
+<td>4 more</td>
+<td>21.3</td>
+<td>87,395</td>
+</tr>
+<tr>
+<td>5 more</td>
+<td>15.8</td>
+<td>19,979</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p class="src">Source: <a href="https://github.com/spencerjireh/deadlock-matchmaking/blob/main/src/a03_teams.py">a03_teams.py</a> · <a href="https://github.com/spencerjireh/deadlock-matchmaking/blob/main/results/a03_teams.json">a03_teams.json</a></p>
+</details>
 <h2 id="games-are-over-by-minute-20">"Games are over by minute 20"</h2>
 <p><span class="v partly">Sometimes</span></p>
-<p class="say">1 in 8 games is a stomp. But 76% of winning teams were behind at some point.</p>
+<p class="say">1 in 8 games is effectively decided by minute 20. In 76% of games, the winning team trailed at some point.</p>
 <figure class="chart"><figcaption>Chance of winning when you're ahead at minute 20</figcaption><div class="vl-chart" data-chart="lead20"></div></figure>
 
+<details class="more">
+<summary>Data and method</summary>
+<p>Method: team soul totals at minute 20. A game is one-sided if one team leads by 20% or more at that point and wins.</p>
+<div class="raw">
+<table>
+<thead>
+<tr>
+<th>Lead at minute 20</th>
+<th>Leading team wins, %</th>
+<th>Matches</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0-5%</td>
+<td>56.6</td>
+<td>5,331,827</td>
+</tr>
+<tr>
+<td>5-10%</td>
+<td>68.8</td>
+<td>4,319,035</td>
+</tr>
+<tr>
+<td>10-15%</td>
+<td>78.8</td>
+<td>2,997,631</td>
+</tr>
+<tr>
+<td>15-20%</td>
+<td>86.4</td>
+<td>1,817,234</td>
+</tr>
+<tr>
+<td>20-30%</td>
+<td>93.0</td>
+<td>1,534,727</td>
+</tr>
+<tr>
+<td>30%+</td>
+<td>98.5</td>
+<td>667,439</td>
+</tr>
+</tbody>
+</table>
+</div>
+<figure class="chart">
+<figcaption>Furthest behind the winners ever were, souls (thousands)</figcaption>
+<div class="vl-chart" data-chart="comeback_deficit"></div>
+</figure>
+<p class="src">Source: <a href="https://github.com/spencerjireh/deadlock-matchmaking/blob/main/src/a04_stomps.py">a04_stomps.py</a> · <a href="https://github.com/spencerjireh/deadlock-matchmaking/blob/main/results/a04_stomps.json">a04_stomps.json</a></p>
+</details>
 <h2 id="leavers-lose-games">"Leavers lose games"</h2>
 <p><span class="v yes">True</span></p>
-<p class="say">Someone leaves in 1 in 9 Standard games and 1 in 21 Ranked games. The team left short rarely wins.</p>
+<p class="say">A player abandons 1 in 9 Standard games and 1 in 21 Ranked games. The team left short wins rarely, and less often the earlier the player leaves.</p>
 <figure class="chart"><figcaption>Win rate of the team that lost a player</figcaption><div class="vl-chart" data-chart="leavers"></div></figure>
 
+<details class="more">
+<summary>Data and method</summary>
+<p>Method: games in which exactly one team had a player abandon, grouped by the minute the first player left. 32% of ranked leavers left in the final two minutes.</p>
+<div class="raw">
+<table>
+<thead>
+<tr>
+<th>Mode</th>
+<th>First leaver at minute</th>
+<th>Short team wins, %</th>
+<th>Matches</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ranked</td>
+<td>0-10</td>
+<td>5.0</td>
+<td>9,078</td>
+</tr>
+<tr>
+<td>Ranked</td>
+<td>10-15</td>
+<td>8.3</td>
+<td>22,840</td>
+</tr>
+<tr>
+<td>Ranked</td>
+<td>15-20</td>
+<td>9.9</td>
+<td>25,535</td>
+</tr>
+<tr>
+<td>Ranked</td>
+<td>20-30</td>
+<td>11.7</td>
+<td>49,357</td>
+</tr>
+<tr>
+<td>Ranked</td>
+<td>30+</td>
+<td>19.1</td>
+<td>34,749</td>
+</tr>
+<tr>
+<td>Standard</td>
+<td>0-10</td>
+<td>9.2</td>
+<td>99,283</td>
+</tr>
+<tr>
+<td>Standard</td>
+<td>10-15</td>
+<td>12.4</td>
+<td>262,854</td>
+</tr>
+<tr>
+<td>Standard</td>
+<td>15-20</td>
+<td>13.9</td>
+<td>286,792</td>
+</tr>
+<tr>
+<td>Standard</td>
+<td>20-30</td>
+<td>16.0</td>
+<td>499,694</td>
+</tr>
+<tr>
+<td>Standard</td>
+<td>30+</td>
+<td>21.2</td>
+<td>361,335</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p class="src">Source: <a href="https://github.com/spencerjireh/deadlock-matchmaking/blob/main/src/a05_smurfs_leavers.py">a05_smurfs_leavers.py</a> · <a href="https://github.com/spencerjireh/deadlock-matchmaking/blob/main/results/a05_smurfs_leavers.json">a05_smurfs_leavers.json</a></p>
+</details>
 <h2 id="matchmaking-got-worse">"Matchmaking got worse"</h2>
 <p><span class="v no">False</span></p>
-<p class="say">Stomps rose after a September patch and fell when it was reversed. Team balance never changed.</p>
+<p class="say">One-sided games became more common after the September 16 patch reduced comeback souls, and less common after the October 30 patch restored them. The rank gap between teams did not change over the period.</p>
 <figure class="chart"><figcaption>Stomps per week, % of games</figcaption><div class="vl-chart" data-chart="one_sided_weekly"></div></figure>
 
+<details class="more">
+<summary>Data and method</summary>
+<p>The chart shows the weekly difference between the two teams' average ranks, in sub-ranks. The table lists the weekly share of one-sided games.</p>
+<figure class="chart">
+<figcaption>Rank gap between teams, by week</figcaption>
+<div class="vl-chart" data-chart="gap_weekly"></div>
+</figure>
+<div class="raw">
+<table>
+<thead>
+<tr>
+<th>Week of</th>
+<th>Mode</th>
+<th>One-sided, %</th>
+<th>Matches</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Jul 27</td>
+<td>Ranked</td>
+<td>8.4</td>
+<td>93,560</td>
+</tr>
+<tr>
+<td>Jul 27</td>
+<td>Standard</td>
+<td>10.2</td>
+<td>179,143</td>
+</tr>
+<tr>
+<td>Aug 3</td>
+<td>Ranked</td>
+<td>8.5</td>
+<td>146,719</td>
+</tr>
+<tr>
+<td>Aug 3</td>
+<td>Standard</td>
+<td>9.9</td>
+<td>279,226</td>
+</tr>
+<tr>
+<td>Aug 10</td>
+<td>Ranked</td>
+<td>8.3</td>
+<td>129,783</td>
+</tr>
+<tr>
+<td>Aug 10</td>
+<td>Standard</td>
+<td>9.8</td>
+<td>265,116</td>
+</tr>
+<tr>
+<td>Aug 17</td>
+<td>Ranked</td>
+<td>8.4</td>
+<td>124,589</td>
+</tr>
+<tr>
+<td>Aug 17</td>
+<td>Standard</td>
+<td>9.7</td>
+<td>265,777</td>
+</tr>
+<tr>
+<td>Aug 24</td>
+<td>Ranked</td>
+<td>8.3</td>
+<td>124,750</td>
+</tr>
+<tr>
+<td>Aug 24</td>
+<td>Standard</td>
+<td>9.7</td>
+<td>276,833</td>
+</tr>
+<tr>
+<td>Aug 31</td>
+<td>Ranked</td>
+<td>8.5</td>
+<td>119,518</td>
+</tr>
+<tr>
+<td>Aug 31</td>
+<td>Standard</td>
+<td>9.6</td>
+<td>272,990</td>
+</tr>
+<tr>
+<td>Sep 7</td>
+<td>Ranked</td>
+<td>8.5</td>
+<td>116,143</td>
+</tr>
+<tr>
+<td>Sep 7</td>
+<td>Standard</td>
+<td>9.5</td>
+<td>271,410</td>
+</tr>
+<tr>
+<td>Sep 14</td>
+<td>Ranked</td>
+<td>10.7</td>
+<td>107,610</td>
+</tr>
+<tr>
+<td>Sep 14</td>
+<td>Standard</td>
+<td>11.5</td>
+<td>253,056</td>
+</tr>
+<tr>
+<td>Sep 21</td>
+<td>Ranked</td>
+<td>12.3</td>
+<td>112,728</td>
+</tr>
+<tr>
+<td>Sep 21</td>
+<td>Standard</td>
+<td>12.8</td>
+<td>263,532</td>
+</tr>
+<tr>
+<td>Sep 28</td>
+<td>Ranked</td>
+<td>12.3</td>
+<td>121,680</td>
+</tr>
+<tr>
+<td>Sep 28</td>
+<td>Standard</td>
+<td>13.4</td>
+<td>554,084</td>
+</tr>
+<tr>
+<td>Oct 5</td>
+<td>Ranked</td>
+<td>13.6</td>
+<td>142,492</td>
+</tr>
+<tr>
+<td>Oct 5</td>
+<td>Standard</td>
+<td>15.2</td>
+<td>792,245</td>
+</tr>
+<tr>
+<td>Oct 12</td>
+<td>Ranked</td>
+<td>14.0</td>
+<td>162,199</td>
+</tr>
+<tr>
+<td>Oct 12</td>
+<td>Standard</td>
+<td>15.7</td>
+<td>1,109,797</td>
+</tr>
+<tr>
+<td>Oct 19</td>
+<td>Ranked</td>
+<td>14.7</td>
+<td>198,289</td>
+</tr>
+<tr>
+<td>Oct 19</td>
+<td>Standard</td>
+<td>16.1</td>
+<td>1,369,254</td>
+</tr>
+<tr>
+<td>Oct 26</td>
+<td>Ranked</td>
+<td>13.6</td>
+<td>204,753</td>
+</tr>
+<tr>
+<td>Oct 26</td>
+<td>Standard</td>
+<td>14.3</td>
+<td>1,474,110</td>
+</tr>
+<tr>
+<td>Nov 2</td>
+<td>Ranked</td>
+<td>10.1</td>
+<td>232,703</td>
+</tr>
+<tr>
+<td>Nov 2</td>
+<td>Standard</td>
+<td>11.8</td>
+<td>1,538,551</td>
+</tr>
+<tr>
+<td>Nov 9</td>
+<td>Ranked</td>
+<td>9.6</td>
+<td>265,069</td>
+</tr>
+<tr>
+<td>Nov 9</td>
+<td>Standard</td>
+<td>11.7</td>
+<td>1,483,959</td>
+</tr>
+<tr>
+<td>Nov 16</td>
+<td>Ranked</td>
+<td>9.3</td>
+<td>253,466</td>
+</tr>
+<tr>
+<td>Nov 16</td>
+<td>Standard</td>
+<td>11.6</td>
+<td>1,367,530</td>
+</tr>
+<tr>
+<td>Nov 23</td>
+<td>Ranked</td>
+<td>9.4</td>
+<td>255,634</td>
+</tr>
+<tr>
+<td>Nov 23</td>
+<td>Standard</td>
+<td>11.8</td>
+<td>1,326,001</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p class="src">Source: <a href="https://github.com/spencerjireh/deadlock-matchmaking/blob/main/src/a04_stomps.py">a04_stomps.py</a> · <a href="https://github.com/spencerjireh/deadlock-matchmaking/blob/main/results/a04_stomps.json">a04_stomps.json</a> · <a href="https://github.com/spencerjireh/deadlock-matchmaking/blob/main/src/a06_matchmaker_quality.py">a06_matchmaker_quality.py</a> · <a href="https://github.com/spencerjireh/deadlock-matchmaking/blob/main/results/a06_matchmaker_quality.json">a06_matchmaker_quality.json</a></p>
+</details>
 <h2 id="you-cant-climb">"You can't climb"</h2>
 <p><span class="v no">False</span></p>
-<p class="say">A win gives more points than a loss takes. Winning 39% of your games is enough to hold your rank.</p>
+<p class="say">A win awards more points than a loss removes. A win rate of 39% is sufficient to hold rank.</p>
 <div class="ranks">
 <p><img alt="Initiate" src="assets/img/ranks/1.webp" title="Initiate" /> <img alt="Seeker" src="assets/img/ranks/2.webp" title="Seeker" /> <img alt="Acolyte" src="assets/img/ranks/3.webp" title="Acolyte" /> <img alt="Sentinel" src="assets/img/ranks/4.webp" title="Sentinel" /> <img alt="Mystic" src="assets/img/ranks/5.webp" title="Mystic" /> <img alt="Ritualist" src="assets/img/ranks/6.webp" title="Ritualist" /> <img alt="Emissary" src="assets/img/ranks/7.webp" title="Emissary" /> <img alt="Oracle" src="assets/img/ranks/8.webp" title="Oracle" /> <img alt="Phantom" src="assets/img/ranks/9.webp" title="Phantom" /> <img alt="Ascendant" src="assets/img/ranks/10.webp" title="Ascendant" /> <img alt="Eternus" src="assets/img/ranks/11.webp" title="Eternus" /></p>
 </div>
 <figure class="chart"><figcaption>Players who ranked up, by win rate</figcaption><div class="vl-chart" data-chart="ranked_up"></div></figure>
 
+<details class="more">
+<summary>Data and method</summary>
+<p>Method: Season 2 players with at least 20 games after placement. The average win awards 373 points; the average loss removes 241. Demotion shields reduce 40% of losses, and consecutive wins award a bonus.</p>
+<figure class="chart">
+<figcaption>Points for a win, by win streak</figcaption>
+<div class="vl-chart" data-chart="win_points"></div>
+</figure>
+<div class="raw">
+<table>
+<thead>
+<tr>
+<th>Win rate</th>
+<th>Ranked up, %</th>
+<th>Players</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>under 45%</td>
+<td>23</td>
+<td>36,296</td>
+</tr>
+<tr>
+<td>45 to 48%</td>
+<td>70</td>
+<td>21,320</td>
+</tr>
+<tr>
+<td>48 to 50%</td>
+<td>87</td>
+<td>11,938</td>
+</tr>
+<tr>
+<td>50 to 52%</td>
+<td>94</td>
+<td>21,933</td>
+</tr>
+<tr>
+<td>52 to 55%</td>
+<td>98</td>
+<td>24,463</td>
+</tr>
+<tr>
+<td>55%+</td>
+<td>100</td>
+<td>62,755</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p class="src">Source: <a href="https://github.com/spencerjireh/deadlock-matchmaking/blob/main/src/a07_climb.py">a07_climb.py</a> · <a href="https://github.com/spencerjireh/deadlock-matchmaking/blob/main/results/a07_climb.json">a07_climb.json</a></p>
+</details>
 <h2 id="heroes-that-get-stomped-most">Heroes that get stomped most</h2>
 <figure class="chart"><figcaption>Share of each hero's ranked games lost in a stomp</figcaption><div class="vl-chart" data-chart="stomped_heroes"></div></figure>
 
+<details class="more">
+<summary>Data and method</summary>
+<p>Heroes with at least 20,000 ranked games.</p>
+<div class="raw">
+<table>
+<thead>
+<tr>
+<th>Hero</th>
+<th>Lost one-sidedly, %</th>
+<th>Win rate, %</th>
+<th>Ranked games</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Solomon</td>
+<td>7.0</td>
+<td>46.1</td>
+<td>260,684</td>
+</tr>
+<tr>
+<td>Nurse Harrow</td>
+<td>6.8</td>
+<td>50.2</td>
+<td>386,294</td>
+</tr>
+<tr>
+<td>Violet</td>
+<td>6.6</td>
+<td>48.6</td>
+<td>378,032</td>
+</tr>
+<tr>
+<td>Baba</td>
+<td>6.5</td>
+<td>54.5</td>
+<td>273,828</td>
+</tr>
+<tr>
+<td>Grey Talon</td>
+<td>6.5</td>
+<td>46.2</td>
+<td>462,976</td>
+</tr>
+<tr>
+<td>Deadman Danny</td>
+<td>6.4</td>
+<td>48.4</td>
+<td>438,863</td>
+</tr>
+<tr>
+<td>McGinnis</td>
+<td>6.3</td>
+<td>50.4</td>
+<td>396,416</td>
+</tr>
+<tr>
+<td>Paradox</td>
+<td>6.3</td>
+<td>46.3</td>
+<td>822,700</td>
+</tr>
+<tr>
+<td>Sinclair</td>
+<td>5.9</td>
+<td>46.5</td>
+<td>301,877</td>
+</tr>
+<tr>
+<td>Rat King</td>
+<td>5.8</td>
+<td>54.6</td>
+<td>718,993</td>
+</tr>
+<tr>
+<td>Mirage</td>
+<td>5.7</td>
+<td>42.7</td>
+<td>279,502</td>
+</tr>
+<tr>
+<td>Rem</td>
+<td>5.7</td>
+<td>46.3</td>
+<td>701,033</td>
+</tr>
+<tr>
+<td>Celeste</td>
+<td>5.7</td>
+<td>49.7</td>
+<td>597,629</td>
+</tr>
+<tr>
+<td>Graves</td>
+<td>5.6</td>
+<td>55.1</td>
+<td>914,762</td>
+</tr>
+<tr>
+<td>Shiv</td>
+<td>5.6</td>
+<td>46.4</td>
+<td>877,695</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p class="src">Source: <a href="https://github.com/spencerjireh/deadlock-matchmaking/blob/main/src/a06_matchmaker_quality.py">a06_matchmaker_quality.py</a> · <a href="https://github.com/spencerjireh/deadlock-matchmaking/blob/main/results/a06_matchmaker_quality.json">a06_matchmaker_quality.json</a></p>
+</details>
 <h2 id="about">About</h2>
-<p>Data: <a href="https://deadlock-api.com/">Deadlock API</a>. Stomp: 20%+ ahead on souls at minute 20, and wins. New player: first ten
-games. Pure luck: every player's games replayed as coin flips at their own win rate.
-<a href="https://github.com/spencerjireh/deadlock-matchmaking">Code</a>. Inspired by
-<a href="https://www.youtube.com/watch?v=aqL9HCxknVw">SWOT's video</a>.</p>
+<p>Data: <a href="https://deadlock-api.com/">Deadlock API</a> match archive. Code: <a href="https://github.com/spencerjireh/deadlock-matchmaking">GitHub</a>.
+Inspired by <a href="https://www.youtube.com/watch?v=aqL9HCxknVw">SWOT's video</a>. Not affiliated with Valve.</p>
 
 
 

@@ -85,6 +85,10 @@
 
   document.addEventListener("DOMContentLoaded", function () {
     renderAll();
+    // charts inside a closed breakdown have no width yet; draw them when it opens
+    document.addEventListener("toggle", function (e) {
+      if (e.target.open) e.target.querySelectorAll(".vl-chart").forEach(function (el) { render(el).catch(console.error); });
+    }, true);
     new MutationObserver(renderAll).observe(document.body, { attributes: true, attributeFilter: ["data-md-color-scheme"] });
     // re-render when a resize crosses the narrow layout threshold (for example rotating a phone)
     let timer = null;
