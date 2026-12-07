@@ -27,7 +27,7 @@ data lake ──> src/extract*.py ──> data/raw, data/derived   (local only, 
                     └────────── docs/*.md + mkdocs.yml ──> the site
 ```
 
-- `docs/` holds the pages as markdown. Numbers in the text are not typed by hand: they are filled in from
+- `docs/index.md` is the whole site: one page. Numbers in the text are not typed by hand: they are filled in from
   `results/` when the site is built (`{{ f.some_fact | pct }}`), through `site_macros.py`.
 - `results/recent/` holds the same analyses restricted to the last 30 days, for the period switch on some charts.
 - `results/published/` is a copy of the results behind the currently published site. The checks compare against it.

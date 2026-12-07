@@ -93,3 +93,12 @@
 .md-typeset .v.no { background: #4fcf9f; } .md-typeset .v.yes { background: #e5564f; } .md-typeset .v.partly { background: var(--amber); }
 .md-typeset h2 { text-transform: none; font-size: 1.25rem; border: 0; padding: 0; margin: 3.2em 0 0.4em; }
 .md-typeset .say { font-size: 0.95rem; color: var(--md-default-fg-color); margin: 0.2rem 0 0; }
+.md-typeset details.more { border: 1px solid var(--rule); background: none; margin: 0.6rem 0 0; padding: 0 0.9rem; font-size: 0.78rem; }
+.md-typeset details.more > summary { cursor: pointer; padding: 0.5rem 0; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--md-accent-fg-color); background: none; }
+.md-typeset details.more > summary::before, .md-typeset details.more > summary::after { display: none; }
+.md-typeset details.more[open] { padding-bottom: 0.8rem; }
+.md-typeset .raw { overflow-x: auto; margin: 0.6rem 0; }
+.md-typeset .raw table:not([class]) { display: table; width: 100%; font-size: 0.72rem; border: 0; border-collapse: collapse; }
+.md-typeset .raw table:not([class]) th { text-align: left; font-weight: 700; color: var(--md-default-fg-color--light); border-bottom: 1px solid var(--rule); padding: 0.3rem 0.6rem 0.3rem 0; }
+.md-typeset .raw table:not([class]) td { padding: 0.25rem 0.6rem 0.25rem 0; border-bottom: 1px solid var(--rule); font-variant-numeric: tabular-nums; }
+.md-typeset .src { font-size: 0.72rem; color: var(--md-default-fg-color--light); margin: 0.6rem 0 0; }

@@ -73,6 +73,32 @@ def define_env(env):
         return f'<div class="ranks" markdown>\n{imgs}\n</div>'
 
     @env.macro
+    def table(name):
+        """The numbers behind a chart, as a table (columns come from the chart's tooltip)."""
+        import charts
+        spec = charts.SPECS[name]()
+        tips = next(l["encoding"]["tooltip"] for l in spec.get("layer", [spec]) if "tooltip" in l.get("encoding", {}))
+        rows = [r for r in spec["data"]["values"] if r.get("window", charts.ALL) == charts.ALL]
+
+        def cell(v, fmt):
+            if fmt and fmt.startswith("%"):
+                d = dt.date.fromisoformat(str(v)[:10])
+                return f"{d:%b} {d.day}"
+            if fmt and isinstance(v, (int, float)):
+                return format(v, fmt).replace("-", "−")
+            return str(v)
+
+        head = "".join(f"<th>{t['title']}</th>" for t in tips)
+        body = "".join("<tr>" + "".join(f"<td>{cell(r.get(t['field'], ''), t.get('format'))}</td>" for t in tips) + "</tr>" for r in rows)
+        return f'<div class="raw"><table><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table></div>'
+
+    @env.macro
+    def source(*names):
+        repo = env.conf["repo_url"] + "/blob/main"
+        links = " · ".join(f'<a href="{repo}/src/{n}.py">{n}.py</a> · <a href="{repo}/results/{n}.json">{n}.json</a>' for n in names)
+        return f'<p class="src">Check it: {links}</p>'
+
+    @env.macro
     def tiles(*items):
         cells = "".join(f'<div class="tile"><div class="tile-n">{n}</div><div class="tile-l">{label}</div></div>' for n, label in items)
         return f'<div class="tiles">{cells}</div>'
