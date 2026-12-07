@@ -7,106 +7,106 @@
   claim: Ranked streaks are rarer than luck, Standard corrects after streaks, break-even is under 50%
   check: r_ge10_real < r_ge10_coin and s_after5w < -2 and s_after5l > 2 and break_even < 0.5
 
-- chapter: streaks.md
+- chapter: index.md
   claim: Fair coins produce a 5-game losing streak in most 100-game stretches
   check: coin_ge5 > 0.5 and coin_ge10 < 0.15
-- chapter: streaks.md
+- chapter: index.md
   claim: Ranked has fewer 10+ losing streaks than the coin replay
   check: r_ge10_ratio < 0.95
-- chapter: streaks.md
+- chapter: index.md
   claim: Standard has far fewer 10+ losing streaks than the coin replay, and fewer than Ranked relative to luck
   check: s_ge10_ratio < 0.6 and s_ge10_ratio < r_ge10_ratio
-- chapter: streaks.md
+- chapter: index.md
   claim: Losing streaks do not start after win streaks more often than a shuffle predicts
   check: r_after_win_real <= r_after_win_luck + 0.005 and s_after_win_real <= s_after_win_luck + 0.005
-- chapter: streaks.md
+- chapter: index.md
   claim: Fewer ranked players finish near 50% than fair coins; Standard slightly more
   check: r_near50_real < r_near50_coin - 0.03 and s_near50_real > s_near50_coin
 
-- chapter: standard-correction.md
+- chapter: index.md
   claim: Standard pushes back after streaks
   check: s_after5w < -2 and s_after5l > 2 and s_after3w < -1 and s_after3l > 1
-- chapter: standard-correction.md
+- chapter: index.md
   claim: Ranked shows a small effect the other way
   check: 0 < r_after5w < 4 and -4 < r_after5l < 0
-- chapter: standard-correction.md
+- chapter: index.md
   claim: The whole Standard lobby gets stronger after wins, teammates and opponents together
   check: s_lobby_5w > s_lobby_5l + 0.005 and s_mates_5w > 0.505 and s_enemies_5w > 0.505 and abs(s_mates_5w - s_enemies_5w) < 0.005
-- chapter: standard-correction.md
+- chapter: index.md
   claim: Same 3-2 record, opposite treatment by order in Standard; near zero in Ranked
   check: s_wwwll > 1.5 and s_llwww < -1.5 and abs(r_wwwll) < 1.5 and abs(r_llwww) < 1.5
-- chapter: standard-correction.md
+- chapter: index.md
   claim: Standard's memory fades over about five games; pair term is negative; Ranked weights are small and positive
   check: s_lag1 < s_lag2 < s_lag3 < 0 and abs(s_lag_far) < 0.3 and s_pair < -1 and 0 < r_lag1 < 1
 
-- chapter: teammates.md
+- chapter: index.md
   claim: Best player usually has lower-rated teammates, worst player rarely, middle is near even
   check: top_team_weaker > 0.7 and bottom_team_weaker < 0.3 and 0.4 < seventh_team_weaker < 0.5 < sixth_team_weaker < 0.6
-- chapter: teammates.md
+- chapter: index.md
   claim: Best and worst player are usually on the same team
   check: worst_on_best > 0.7
-- chapter: teammates.md
+- chapter: index.md
   claim: Ranked teams are nearly always within one sub-rank and close games are coin flips
   check: within_one > 0.9 and better_wr_close < 0.52 and better_wr < 0.53 and better_wr_far > 0.53
-- chapter: teammates.md
+- chapter: index.md
   claim: No loser's queue in Ranked (teammate shift is a tiny fraction of a sub-rank)
   check: abs(lq_5w) < 0.05 and abs(lq_5l) < 0.05 and lq_5w < 0 < lq_5l
-- chapter: teammates.md
+- chapter: index.md
   claim: Teams with more brand-new players lose, progressively
   check: 0.5 > new1 > new2 > new3 > new4 and new1 < 0.47
-- chapter: teammates.md
+- chapter: index.md
   claim: New players are common in Standard lobbies
   check: any_new > 0.25 and new_vs_200 > 0.1
 
-- chapter: stomps.md
+- chapter: index.md
   claim: Roughly one game in eight is one-sided, most winners were behind at some point
   check: 0.09 < one_sided < 0.17 and winner_behind > 0.6 and winner_down10k > 0.1
-- chapter: stomps.md
+- chapter: index.md
   claim: Small leads barely matter, 20%+ leads nearly always win
   check: lead_small < 0.62 and 0.7 < lead_mid < 0.88 and lead_big > 0.88 and lead_huge > 0.95
 
-- chapter: smurfs-leavers.md
+- chapter: index.md
   claim: More low-start accounts win 14 of 20 than luck allows, but they are a small share
   check: smurf_found > smurf_luck * 1.15 and smurf_excess_share < 0.08
-- chapter: smurfs-leavers.md
+- chapter: index.md
   claim: A hot start carries over only a little
   check: 0.5 < hot_next10 < 0.6
-- chapter: smurfs-leavers.md
+- chapter: index.md
   claim: Leavers are more common in Standard; short teams rarely win; later leaves hurt less
   check: s_leaver > r_leaver * 1.5 and r_short_wr < 0.25 and r_short_early < r_short_wr < r_short_late
-- chapter: smurfs-leavers.md
+- chapter: index.md
   claim: A large share of ranked leavers quit right at the end
   check: r_leave_at_end > 0.2 and r_leave_median < 8
 
-- chapter: patches-regions.md
+- chapter: index.md
   claim: Ranked one-sided share rose after the September patch and fell after the October one
   check: r_os_peak > r_os_early + 0.03 and r_os_late < r_os_peak - 0.03
-- chapter: patches-regions.md
+- chapter: index.md
   claim: Lobby spread grew from early August and has eased from its peak
   check: spread_peak > spread_start + 1 and spread_now < spread_peak
-- chapter: patches-regions.md
+- chapter: index.md
   claim: NA and Europe have the tightest games; Asia, South America and Oceania more than twice the gap
   check: max(gap_na, gap_eu) * 2 < min(gap_asia, gap_sa, gap_oce)
-- chapter: patches-regions.md
+- chapter: index.md
   claim: Off-peak hours have a wider rank gap in North America
   check: na_gap_night > na_gap_evening * 1.2
 
-- chapter: climbing.md
+- chapter: index.md
   claim: A win pays more than a loss costs; shields soften losses; break-even is well under 50%
   check: avg_win > abs(loss_actual) and abs(loss_actual) < abs(loss_plain) - 50 and break_even < 0.45 and shield_share > 0.2
-- chapter: climbing.md
+- chapter: index.md
   claim: Streak bonus steps up from the third straight win
   check: win_base < win_s2 < win_s3 < win_s4 < win_s5
-- chapter: climbing.md
+- chapter: index.md
   claim: Many losing-record players still ranked up; more as the record improves
   check: losing_up > 0.35 and losing_gained > 0.5 and up_u45 < up_45_48 < up_48_50 < up_50_52
-- chapter: climbing.md
+- chapter: index.md
   claim: Sixty-percent stretches always ranked up
   check: stretch_up > 0.995 and stretch_gain > 3000
 
-- chapter: predictability.md
+- chapter: index.md
   claim: Ranked is weakly predictable, Standard not at all
   check: 0.53 < r_predict < 0.65 and s_predict < 0.52 and r_predict_top01 < 0.9
-- chapter: predictability.md
+- chapter: index.md
   claim: Re-queueing fast after a ranked loss is worse than after a break
   check: r_tilt_fast < r_tilt_break < 0.2 and r_tilt_fast < -0.3

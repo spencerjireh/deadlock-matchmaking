@@ -46,7 +46,6 @@
 .md-typeset h1, .md-typeset h2 { font-family: var(--serif); font-weight: 700; color: var(--md-default-fg-color); letter-spacing: 0.02em; text-transform: uppercase; }
 .md-typeset h1 { font-size: 1.9rem; line-height: 1.15; margin-bottom: 0.5em; }
 .md-typeset h2 { font-size: 1.05rem; margin-top: 2.4em; padding-bottom: 0.3em; border-bottom: 1px solid var(--rule); }
-.md-sidebar.md-sidebar--secondary { display: none !important; }
 .md-typeset .answer { border: 1px solid var(--rule); background: var(--tile-bg); padding: 0.5rem 0.9rem; margin: 1rem 0 1.4rem; font-size: 0.92rem; color: var(--md-default-fg-color); }
 .md-typeset .answer p { margin: 0.25em 0; }
 
@@ -90,3 +89,7 @@
 .md-typeset .chapters li { margin: 0; padding: 0.55rem 0; border-top: 1px solid var(--rule); display: grid; grid-template-columns: 13rem 1fr; gap: 1rem; }
 .md-typeset .chapters a { font-family: var(--serif); text-transform: uppercase; letter-spacing: 0.04em; font-weight: 700; }
 @media (max-width: 40em) { .verdicts { gap: 1rem; } .md-typeset .verdicts strong { font-size: 1.8rem; } .md-typeset .chapters li { grid-template-columns: 1fr; gap: 0; } }
+.md-typeset .v { display: inline-block; margin: 0 0 0.4rem; padding: 0.05rem 0.5rem; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #131210; }
+.md-typeset .v.no { background: #4fcf9f; } .md-typeset .v.yes { background: #e5564f; } .md-typeset .v.partly { background: var(--amber); }
+.md-typeset h2 { text-transform: none; font-size: 1.25rem; border: 0; padding: 0; margin: 3.2em 0 0.4em; }
+.md-typeset .say { font-size: 0.95rem; color: var(--md-default-fg-color); margin: 0.2rem 0 0; }

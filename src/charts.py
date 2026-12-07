@@ -9,7 +9,7 @@ from __future__ import annotations
 import json
 import math
 
-from facts import ROOT, load, load_recent
+from facts import ROOT, load, load_recent, values
 
 OUT = ROOT / "docs" / "assets" / "charts"
 BLUE, ORANGE, AQUA, YELLOW, MAGENTA, VIOLET, RED, GREY = (
@@ -25,6 +25,7 @@ try:
 except FileNotFoundError:
     RR = None
 SPECS: dict[str, dict] = {}
+F = values(R)
 
 
 def slug(name):
@@ -140,6 +141,31 @@ def daily_volume():
         "y": q("n", None, axis={"format": "~s"}),
         "color": mode_color(),
         "tooltip": tip(("day", "Day", "%b %d"), ("mode", "Mode", None), ("n", "Matches", ","))})
+
+
+@chart("streak10")
+def streak10():
+    a, b = "What happened", "Pure luck"
+    rows = [{"mode": m, "who": w, "n": round(F[f"{k}_ge10_{t}"])} for m, k in (("Ranked", "r"), ("Standard", "s")) for w, t in ((a, "real"), (b, "coin"))]
+    y = q("n", "players", axis={"format": "~s"})
+    x = {"x": o("mode", sort=None), "xOffset": {"field": "who", "sort": [a, b]}}
+    return spec(rows, 280, layer=[
+        {"mark": {"type": "bar", "cornerRadiusEnd": 2}, "encoding": {**x, "y": y,
+         "color": {"field": "who", "type": "nominal", "title": None, "scale": {"domain": [a, b], "range": [AQUA, GREY]}, "legend": {"orient": "top"}},
+         "tooltip": tip(("mode", "Mode", None), ("who", "Series", None), ("n", "Players", ","))}},
+        bar_text(y, ",", x)])
+
+
+@chart("after5")
+def after5():
+    rows = [{"mode": m, "after": lab, "pts": F[f"{k}_after5{t}"]} for m, k in (("Ranked", "r"), ("Standard", "s"))
+            for lab, t in (("After 5+ losses in a row", "l"), ("After 5+ wins in a row", "w"))]
+    y = q("pts", "change in win chance, % points", scale={"domain": [-6, 6]})
+    x = {"x": o("after", sort=None), "xOffset": {"field": "mode", "sort": ["Ranked", "Standard"]}}
+    return spec(rows, 300, layer=[
+        {"mark": {"type": "bar", "cornerRadiusEnd": 2}, "encoding": {**x, "y": y, "color": mode_color(),
+         "tooltip": tip(("mode", "Mode", None), ("after", "When", None), ("pts", "Change, points", "+.1f"))}},
+        *hline(0)])
 
 
 # --- streaks -----------------------------------------------------------------------
@@ -261,14 +287,14 @@ def tilt():
 # --- teammates ---------------------------------------------------------------------
 @chart("team_weaker")
 def team_weaker():
-    rows = [{"pos": r["pos"], "pct": r["team_weaker"] * 100, "side": "More often weaker" if r["team_weaker"] > 0.5 else "More often stronger"}
+    rows = [{"pos": r["pos"], "pct": r["team_weaker"] * 100, "side": "Teammates usually weaker" if r["team_weaker"] > 0.5 else "Teammates usually stronger"}
             for r in R["a03_teams"]["team_weaker_by_rank_order"]]
     y = q("pct", "% of games", scale={"domain": [0, 100]})
-    x = {"x": o("pos", "rank order in lobby (1 = highest)")}
+    x = {"x": o("pos", "your rank in the game (1 = best of 12)")}
     return spec(rows, 320, layer=[
         {"mark": {"type": "bar", "cornerRadiusEnd": 2}, "encoding": {**x, "y": y,
          "color": {"field": "side", "type": "nominal", "title": None, "legend": {"orient": "top"},
-                   "scale": {"domain": ["More often weaker", "More often stronger"], "range": [RED, AQUA]}},
+                   "scale": {"domain": ["Teammates usually weaker", "Teammates usually stronger"], "range": [RED, AQUA]}},
          "tooltip": tip(("pos", "Rank order", None), ("pct", "Teammates lower-rated, % of games", ".1f"))}},
         bar_text(y, ".0f", x), *hline(50)])
 
@@ -290,7 +316,7 @@ def better_team():
 def new_players():
     rows = [{"diff": f"{r['diff']} more", "wr": r["wr"] * 100, "n": r["n"]} for r in R["a03_teams"]["new_player_team_wr"] if r["diff"] <= 5]
     y = q("wr", "win rate, %", scale={"domain": [0, 60]})
-    x = {"x": o("diff", "extra new players", sort=None)}
+    x = {"x": o("diff", "new players compared with the other team", sort=None)}
     return spec(rows, 300, layer=[
         {"mark": {"type": "bar", "cornerRadiusEnd": 2, "color": ORANGE}, "encoding": {**x, "y": y,
          "tooltip": tip(("diff", "Extra new players", None), ("wr", "Win rate, %", ".1f"), ("n", "Matches", ","))}},
@@ -303,7 +329,7 @@ def lead20():
     order = ["0-5%", "5-10%", "10-15%", "15-20%", "20-30%", "30%+"]
     rows = windows(lambda res: [{"bin": r["bin"], "wr": r["ahead_wr"] * 100, "n": r["n"]} for r in res["a04_stomps"]["ahead_wr_by_lead20"]])
     y = q("wr", "win rate, %", scale={"domain": [0, 100]})
-    x = {"x": o("bin", "soul lead", sort=order)}
+    x = {"x": o("bin", "how far ahead on souls at minute 20", sort=order)}
     return spec(rows, 300, params=window_param(), transform=window_filter(), layer=[
         {"mark": {"type": "bar", "cornerRadiusEnd": 2, "color": AQUA}, "encoding": {**x, "y": y,
          "tooltip": tip(("bin", "Lead at minute 20", None), ("wr", "Leading team wins, %", ".1f"), ("n", "Matches", ","))}},
@@ -366,7 +392,7 @@ def leavers():
     rows = windows(lambda res: [{"mode": MODES[r["match_mode"]], "minute": r["minute"], "wr": r["short_team_wr"] * 100, "n": r["n"]}
                                 for r in res["a05_smurfs_leavers"]["short_team_wr_by_leave_minute"]])
     y = q("wr", "win rate, %", scale={"domain": [0, 50]})
-    x = {"x": o("minute", "minute of first leave", sort=order), "xOffset": {"field": "mode", "sort": ["Ranked", "Standard"]}}
+    x = {"x": o("minute", "minute the player left", sort=order), "xOffset": {"field": "mode", "sort": ["Ranked", "Standard"]}}
     return spec(rows, 300, params=window_param(), transform=window_filter(), layer=[
         {"mark": {"type": "bar", "cornerRadiusEnd": 2}, "encoding": {**x, "y": y, "color": mode_color(),
          "tooltip": tip(("mode", "Mode", None), ("minute", "First leaver at minute", None), ("wr", "Short team wins, %", ".1f"), ("n", "Matches", ","))}},
@@ -447,18 +473,12 @@ def win_points():
 
 @chart("ranked_up")
 def ranked_up():
-    rows = []
-    a, b = "Finished a sub-rank higher", "Would gain with a flat 350 per game"
-    for r in R["a07_climb"]["ranked_up_by_record"]:
-        rows += [{"record": r["record"], "what": a, "pct": r["ranked_up"] * 100, "n": r["players"]},
-                 {"record": r["record"], "what": b, "pct": r["would_gain_flat_350"] * 100, "n": r["players"]}]
-    y = q("pct", "% of players", scale={"domain": [0, 100]})
-    x = {"x": o("record", "season win rate", sort=None), "xOffset": {"field": "what", "sort": [a, b]}}
-    return spec(rows, 320, layer=[
-        {"mark": {"type": "bar", "cornerRadiusEnd": 2}, "encoding": {**x, "y": y,
-         "color": {"field": "what", "type": "nominal", "title": None, "scale": {"domain": [a, b], "range": [BLUE, GREY]},
-                   "legend": {"orient": "top", "direction": "vertical", "labelLimit": 500}},
-         "tooltip": tip(("record", "Season win rate", None), ("what", "Measure", None), ("pct", "% of players", ".0f"), ("n", "Players", ","))}},
+    rows = [{"record": r["record"], "pct": r["ranked_up"] * 100, "n": r["players"]} for r in R["a07_climb"]["ranked_up_by_record"]]
+    y = q("pct", "% who ranked up", scale={"domain": [0, 100]})
+    x = {"x": o("record", "win rate this season", sort=None)}
+    return spec(rows, 300, layer=[
+        {"mark": {"type": "bar", "cornerRadiusEnd": 2, "color": BLUE}, "encoding": {**x, "y": y,
+         "tooltip": tip(("record", "Win rate", None), ("pct", "Ranked up, %", ".0f"), ("n", "Players", ","))}},
         bar_text(y, ".0f", x)])
 
 
@@ -481,10 +501,12 @@ def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     for old in OUT.glob("*.json"):
         old.unlink()
-    for name, fn in SPECS.items():
-        (OUT / f"{name}.json").write_text(json.dumps(fn(), separators=(",", ":"), allow_nan=False))
+    import re
+    used = set(re.findall(r'chart\("(\w+)"', "".join(p.read_text() for p in (ROOT / "docs").glob("*.md"))))
+    for name in sorted(used):
+        (OUT / f"{name}.json").write_text(json.dumps(SPECS[name](), separators=(",", ":"), allow_nan=False))
     size = sum(p.stat().st_size for p in OUT.glob("*.json"))
-    print(f"wrote {len(SPECS)} chart specs, {size / 1024:.0f} KB" + ("" if RR is not None else "  (no recent-window results yet)"))
+    print(f"wrote {len(used)} chart specs, {size / 1024:.0f} KB" + ("" if RR is not None else "  (no recent-window results yet)"))
 
 
 if __name__ == "__main__":

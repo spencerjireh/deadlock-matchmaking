@@ -24,20 +24,9 @@ theme:
       toggle:
         icon: material/weather-night
         name: Switch to dark mode
-  features:
-    - navigation.footer
 
 nav:
-  - Overview: index.md
-  - Streaks: streaks.md
-  - Standard's correction: standard-correction.md
-  - Teammates: teammates.md
-  - Stomps: stomps.md
-  - Smurfs and leavers: smurfs-leavers.md
-  - Patches and regions: patches-regions.md
-  - Climbing: climbing.md
-  - Predictability: predictability.md
-  - Methods: methods.md
+  - index.md
 
 extra:
   generator: false
