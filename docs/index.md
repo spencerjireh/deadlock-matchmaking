@@ -12,13 +12,13 @@ hide:
 <span>Ranked</span>
 **No**
 
-Fair teams. Win and you climb.
+Teams are fair, and if you win more than you lose you'll climb.
 </div>
 <div class="standard" markdown>
 <span>Standard</span>
 **Partly**
 
-Win a few and your next game gets harder.
+It isn't out to get you, but it does hand you tougher games after you win a few.
 </div>
 </div>
 
@@ -26,14 +26,14 @@ Win a few and your next game gets harder.
 
 <span class="v no">False</span>
 
-<p class="say" markdown>Losing 10 in a row happens less often than it would by pure luck.</p>
+<p class="say" markdown>Losing streaks feel personal, but they're just what happens when you play a lot of games. Fewer people lost 10 in a row than you'd expect if every game were a dice roll.</p>
 
 {{ chart("streak10", "Players who lost 10 or more in a row") }}
 
 <details class="more" markdown>
-<summary>Breakdown</summary>
+<summary>Show the numbers</summary>
 
-Every player's games in order; their longest losing streak. Pure luck: the same games replayed as coin flips at that player's own win rate, average of five runs.
+We lined up each player's games in order and found their longest losing streak. For the luck comparison we replayed the same number of games as coin flips, weighted by that player's own win rate, five times over.
 
 {{ table("streaks_vs_luck") }}
 
@@ -45,14 +45,14 @@ Every player's games in order; their longest losing streak. Pure luck: the same 
 
 <span class="v yes">True in Standard</span>
 
-<p class="say" markdown>After a win streak, Standard puts you in a tougher game. After a losing streak, an easier one. Ranked doesn't do this.</p>
+<p class="say" markdown>This one is real, but only in Standard. Go on a win streak and your next lobby is stronger, so you win less than usual. Go on a losing streak and it eases off. Ranked doesn't do any of this.</p>
 
 {{ chart("after5", "Your chance of winning the next game") }}
 
 <details class="more" markdown>
-<summary>Breakdown</summary>
+<summary>Show the numbers</summary>
 
-For each game: did the player win, minus what their own record predicts if results came in random order. Negative streak = losses in a row.
+For every game we compared whether the player won with how often they normally win. If streaks didn't matter, the line would sit flat on zero. Losses in a row are on the left, wins on the right.
 
 {{ chart("after_streak", "By exact streak length") }}
 
@@ -68,14 +68,14 @@ For each game: did the player win, minus what their own record predicts if resul
 
 <span class="v no">False</span>
 
-<p class="say" markdown>Teams are balanced. If you're the best player in the game, your teammates have to be weaker to make it fair.</p>
+<p class="say" markdown>It feels that way if you're usually the best player in the lobby, and there's a boring reason. To keep the two teams even, the game has to put the weaker players on your side.</p>
 
 {{ chart("team_weaker", "How often your teammates are ranked lower than your opponents") }}
 
 <details class="more" markdown>
-<summary>Breakdown</summary>
+<summary>Show the numbers</summary>
 
-Ranked 6v6 games with 10+ visible ranks ({{ f.rank_lobbies | big }}). Players ordered by rank; teammates' average rank against opponents' average.
+This uses {{ f.rank_lobbies | big }} ranked games where at least 10 of the 12 players had a visible rank. We sorted each lobby from best to worst and compared your five teammates' average rank with the six opponents'.
 
 {{ table("team_weaker") }}
 
@@ -83,7 +83,7 @@ Ranked 6v6 games with 10+ visible ranks ({{ f.rank_lobbies | big }}). Players or
 
 {{ table("better_team") }}
 
-{{ f.within_one | pct0 }} of ranked games have teams within one sub-rank (six sub-ranks per rank).
+In {{ f.within_one | pct0 }} of ranked games the two teams are within one sub-rank of each other. A sub-rank is the smallest step on the ladder; there are six in every rank.
 
 {{ source("a03_teams") }}
 
@@ -93,14 +93,14 @@ Ranked 6v6 games with 10+ visible ranks ({{ f.rank_lobbies | big }}). Players or
 
 <span class="v yes">True in Standard</span>
 
-<p class="say" markdown>The team with one more new player wins only {{ f.new1 | pct0 }} of the time. With two more, {{ f.new2 | pct0 }}.</p>
+<p class="say" markdown>Standard has no good way to rate someone on their first few games, and it shows. If your team has one more new player than theirs, you win about {{ f.new1 | pct0 }} of the time. With two more it drops to {{ f.new2 | pct0 }}.</p>
 
 {{ chart("new_players", "Win rate of the team with more new players") }}
 
 <details class="more" markdown>
-<summary>Breakdown</summary>
+<summary>Show the numbers</summary>
 
-New player: an account in its first ten games ever. Standard 6v6 games where the teams have different numbers of new players.
+A new player here means an account in its first ten games ever. These are Standard games where one team had more of them than the other.
 
 {{ table("new_players") }}
 
@@ -112,14 +112,14 @@ New player: an account in its first ten games ever. Standard 6v6 games where the
 
 <span class="v partly">Sometimes</span>
 
-<p class="say" markdown>{{ f.one_sided | one_in }} games is a stomp. But {{ f.winner_behind | pct0 }} of winning teams were behind at some point.</p>
+<p class="say" markdown>About {{ f.one_sided | one_in }} games really is over by then. The rest aren't: {{ f.winner_behind | pct0 }} of winning teams were behind at some point in the game.</p>
 
 {{ chart("lead20", "Chance of winning when you're ahead at minute 20") }}
 
 <details class="more" markdown>
-<summary>Breakdown</summary>
+<summary>Show the numbers</summary>
 
-Team souls at minute 20, leader divided by trailer. Stomp: 20%+ ahead and wins.
+We took each team's total souls at minute 20. A stomp is a game where one team was at least 20% ahead at that point and went on to win.
 
 {{ table("lead20") }}
 
@@ -133,14 +133,14 @@ Team souls at minute 20, leader divided by trailer. Stomp: 20%+ ahead and wins.
 
 <span class="v yes">True</span>
 
-<p class="say" markdown>Someone leaves in {{ f.s_leaver | one_in }} Standard games and {{ f.r_leaver | one_in }} Ranked games. The team left short rarely wins.</p>
+<p class="say" markdown>Somebody quits in about {{ f.s_leaver | one_in }} Standard games and {{ f.r_leaver | one_in }} Ranked games, and the team that's down a player almost never comes back. The earlier they leave, the worse it gets.</p>
 
 {{ chart("leavers", "Win rate of the team that lost a player") }}
 
 <details class="more" markdown>
-<summary>Breakdown</summary>
+<summary>Show the numbers</summary>
 
-Games where exactly one team had a player abandon, by when the first one left. {{ f.r_leave_at_end | pct0 }} of ranked leavers quit in the last two minutes, after the game was lost.
+These are games where only one team had someone abandon, grouped by when the first player left. Worth knowing: {{ f.r_leave_at_end | pct0 }} of ranked leavers quit in the last two minutes, when the game was already lost.
 
 {{ table("leavers") }}
 
@@ -152,14 +152,14 @@ Games where exactly one team had a player abandon, by when the first one left. {
 
 <span class="v no">False</span>
 
-<p class="say" markdown>Stomps rose after a September patch and fell when it was reversed. Team balance never changed.</p>
+<p class="say" markdown>Games did get more one-sided in the autumn, but that was a balance patch, not the matchmaker. Stomps went up when comeback souls were cut in September and came back down when that was undone in October. The teams were just as even the whole time.</p>
 
 {{ chart("one_sided_weekly", "Stomps per week, % of games") }}
 
 <details class="more" markdown>
-<summary>Breakdown</summary>
+<summary>Show the numbers</summary>
 
-Stomps as a share of each week's games. Rank gap: difference between the two teams' average rank, in sub-ranks.
+The first chart is how far apart the two teams' average ranks were each week, in sub-ranks. It barely moves, which is why we don't blame the matchmaker. The table has the weekly stomp numbers.
 
 {{ chart("gap_weekly", "Rank gap between teams, by week") }}
 
@@ -173,16 +173,16 @@ Stomps as a share of each week's games. Rank gap: difference between the two tea
 
 <span class="v no">False</span>
 
-<p class="say" markdown>A win gives more points than a loss takes. Winning {{ f.break_even | pct0 }} of your games is enough to hold your rank.</p>
+<p class="say" markdown>The points are tilted in your favour: you gain more for a win than you lose for a loss. You only need to win about {{ f.break_even | pct0 }} of your games to stay where you are.</p>
 
 {{ ranks() }}
 
 {{ chart("ranked_up", "Players who ranked up, by win rate") }}
 
 <details class="more" markdown>
-<summary>Breakdown</summary>
+<summary>Show the numbers</summary>
 
-Season 2, players with 20+ games after placement. Average win +{{ f.avg_win | num }} points, average loss −{{ f.loss_actual | mag(0) }}; shields soften {{ f.shield_share | pct0 }} of losses.
+This is Season 2, for players with at least 20 games after placements. The average win is worth +{{ f.avg_win | num }} points and the average loss costs {{ f.loss_actual | mag(0) }}, partly because demotion shields soften {{ f.shield_share | pct0 }} of losses. Win streaks pay extra.
 
 {{ chart("win_points", "Points for a win, by win streak") }}
 
@@ -197,9 +197,9 @@ Season 2, players with 20+ games after placement. Average win +{{ f.avg_win | nu
 {{ chart("stomped_heroes", "Share of each hero's ranked games lost in a stomp") }}
 
 <details class="more" markdown>
-<summary>Breakdown</summary>
+<summary>Show the numbers</summary>
 
-Heroes with 20,000+ ranked games.
+Only heroes with at least 20,000 ranked games are included.
 
 {{ table("stomped_heroes") }}
 
@@ -209,7 +209,6 @@ Heroes with 20,000+ ranked games.
 
 ## About
 
-Data: [Deadlock API](https://deadlock-api.com/). Stomp: 20%+ ahead on souls at minute 20, and wins. New player: first ten
-games. Pure luck: every player's games replayed as coin flips at their own win rate.
-[Code](https://github.com/spencerjireh/deadlock-matchmaking). Inspired by
-[SWOT's video](https://www.youtube.com/watch?v=aqL9HCxknVw).
+All of this comes from the public [Deadlock API](https://deadlock-api.com/) match archive, and the
+[code is on GitHub](https://github.com/spencerjireh/deadlock-matchmaking) if you want to rerun it. The idea came from
+[SWOT's video](https://www.youtube.com/watch?v=aqL9HCxknVw) on the same question. This is a fan project and has nothing to do with Valve.
