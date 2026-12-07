@@ -6,8 +6,8 @@
   const views = new Map();
 
   const themes = {
-    light: { ink: "#0b0b0b", ink2: "#52514e", grid: "#e1e0d9", axis: "#c3c2b7" },
-    dark: { ink: "#ecebe6", ink2: "#b7b6af", grid: "#3b3b39", axis: "#5a5954" },
+    light: { ink: "#1c1915", ink2: "#5c5446", grid: "#dccfb4", axis: "#b9ab8d" },
+    dark: { ink: "#efdebf", ink2: "#a99d86", grid: "#2e2a24", axis: "#4a443a" },
   };
 
   function mode() {
@@ -69,7 +69,7 @@
     if (views.has(el)) views.get(el).finalize();
     const width = el.getBoundingClientRect().width || 700;
     const narrow = width < 520;
-    const res = await vegaEmbed(el, fit(spec, width), { actions: false, renderer: "svg", config: config(themes[m], narrow), tooltip: { theme: m === "dark" ? "dark" : "light" } });
+    const res = await vegaEmbed(el, fit(spec, width), { actions: false, renderer: "svg", config: config(themes[m], narrow), loader: { baseURL: new URL("../", base).href }, tooltip: { theme: m === "dark" ? "dark" : "light" } });
     views.set(el, res);
     el.dataset.rendered = m + (narrow ? "-narrow" : "");
   }

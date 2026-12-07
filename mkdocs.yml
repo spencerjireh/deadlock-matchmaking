@@ -9,23 +9,21 @@ edit_uri: ""
 theme:
   name: material
   font: false
-  icon:
-    logo: material/chart-bell-curve
+  logo: assets/img/ranks/11.webp
+  favicon: assets/img/ranks/11.webp
   palette:
-    - media: "(prefers-color-scheme: light)"
-      scheme: default
-      primary: custom
-      accent: custom
-      toggle:
-        icon: material/weather-night
-        name: Switch to dark mode
-    - media: "(prefers-color-scheme: dark)"
-      scheme: slate
+    - scheme: slate
       primary: custom
       accent: custom
       toggle:
         icon: material/weather-sunny
         name: Switch to light mode
+    - scheme: default
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/weather-night
+        name: Switch to dark mode
   features:
     - navigation.footer
     - navigation.top
@@ -33,15 +31,15 @@ theme:
 
 nav:
   - Overview: index.md
-  - Losing streaks and forced 50%: streaks.md
-  - What Standard does after wins and losses: standard-correction.md
-  - Teammates and new players: teammates.md
-  - Stomps and comebacks: stomps.md
+  - Streaks: streaks.md
+  - Standard's correction: standard-correction.md
+  - Teammates: teammates.md
+  - Stomps: stomps.md
   - Smurfs and leavers: smurfs-leavers.md
-  - Patches, regions and time of day: patches-regions.md
-  - Climbing in Ranked: climbing.md
-  - How predictable is a game?: predictability.md
-  - Methods and caveats: methods.md
+  - Patches and regions: patches-regions.md
+  - Climbing: climbing.md
+  - Predictability: predictability.md
+  - Methods: methods.md
 
 markdown_extensions:
   - admonition

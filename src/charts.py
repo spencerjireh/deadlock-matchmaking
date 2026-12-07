@@ -13,7 +13,8 @@ from facts import ROOT, load, load_recent
 
 OUT = ROOT / "docs" / "assets" / "charts"
 BLUE, ORANGE, AQUA, YELLOW, MAGENTA, VIOLET, RED, GREY = (
-    "#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#6250d6", "#e34948", "#898781")
+    "#4f9be8", "#f2a53a", "#4fcf9f", "#dda326", "#ee4f57", "#b47feb", "#e5564f", "#8c8474")
+# Ranked = sapphire, Standard = amber (the game's two team colours); AQUA is the soul green
 MODES = {"Ranked": "Ranked", "Unranked": "Standard"}
 MODE_SCALE = {"domain": ["Ranked", "Standard"], "range": [BLUE, ORANGE]}
 ALL, LAST = "All since July 30", "Last 30 days"
@@ -24,6 +25,32 @@ try:
 except FileNotFoundError:
     RR = None
 SPECS: dict[str, dict] = {}
+
+
+def slug(name):
+    return "".join(ch for ch in name.lower().replace(" ", "-") if ch.isalnum() or ch == "-")
+
+
+def fetch_icons():
+    """Hero portraits and rank badges from the Deadlock API asset service; only missing files are downloaded."""
+    import urllib.request
+    img = ROOT / "docs" / "assets" / "img"
+
+    def get(url):
+        return urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "curl/8"}), timeout=60).read()
+
+    want = {img / "heroes" / f"{slug(r['hero'])}.webp": r["hero"] for r in R["a06_matchmaker_quality"]["stomped_heroes"]}
+    want |= {img / "ranks" / f"{t}.webp": t for t in range(1, 12)}
+    if all(p.exists() for p in want):
+        return
+    heroes = {h["name"]: h["images"].get("icon_image_small_webp") for h in json.loads(get("https://api.deadlock-api.com/v1/assets/heroes"))}
+    ranks = {r["tier"]: r["images"]["large_webp"] for r in json.loads(get("https://api.deadlock-api.com/v1/assets/ranks"))}
+    for path, key in want.items():
+        url = heroes.get(key) if isinstance(key, str) else ranks.get(key)
+        if path.exists() or not url:
+            continue
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(get(url))
 
 
 def chart(name):
@@ -291,7 +318,7 @@ def snowball():
     return spec(rows, 320, mark={"type": "line", "strokeWidth": 2}, encoding={
         "x": q("lead", "soul lead, %"), "y": q("wr", "leading team's win rate, %", scale={"domain": [50, 100]}),
         "color": {"field": "minute", "type": "ordinal", "sort": order, "title": "Lead measured at",
-                  "scale": {"range": ["#9ec5f4", "#7fb0ee", "#5f9ae6", "#3f83dc", "#2a6cc4", "#1d55a0", "#123f7c"]}},
+                  "scale": {"range": ["#3b6fb6", "#3f8fc0", "#45aeb5", "#5fc79a", "#9bd27a", "#d6c95a", "#f2a53a"]}},
         "tooltip": tip(("minute", "Measured at", None), ("lead", "Soul lead, %", ".0f"), ("wr", "Leading team wins, %", ".1f"))})
 
 
@@ -393,13 +420,16 @@ def gap_hour():
 
 @chart("stomped_heroes")
 def stomped_heroes():
-    rows = [{"hero": r["hero"], "pct": r["stomped_rate"] * 100, "wr": r["wr"] * 100, "picks": r["picks"]}
+    rows = [{"hero": r["hero"], "pct": r["stomped_rate"] * 100, "wr": r["wr"] * 100, "picks": r["picks"],
+             "icon": f"img/heroes/{slug(r['hero'])}.webp"}
             for r in R["a06_matchmaker_quality"]["stomped_heroes"][:15]]
-    return spec(rows, {"step": 24}, mark={"type": "bar", "cornerRadiusEnd": 2, "color": BLUE}, encoding={
-        "y": {"field": "hero", "type": "nominal", "sort": None, "title": None},
-        "x": q("pct", "% of the hero's ranked games spent on the losing side of a one-sided game"),
-        "tooltip": tip(("hero", "Hero", None), ("pct", "On the losing side of a one-sided game, %", ".1f"),
-                       ("wr", "Overall win rate, %", ".1f"), ("picks", "Ranked games", ","))})
+    y = {"field": "hero", "type": "nominal", "sort": None, "title": None}
+    x = q("pct", "% of the hero's ranked games lost one-sidedly")
+    return spec(rows, {"step": 30}, layer=[
+        {"mark": {"type": "bar", "cornerRadiusEnd": 2, "color": BLUE, "height": 14}, "encoding": {"y": y, "x": x,
+         "tooltip": tip(("hero", "Hero", None), ("pct", "Lost one-sidedly, %", ".1f"),
+                        ("wr", "Win rate, %", ".1f"), ("picks", "Ranked games", ","))}},
+        {"mark": {"type": "image", "width": 26, "height": 26, "xOffset": 18}, "encoding": {"y": y, "x": x, "url": {"field": "icon"}}}])
 
 
 # --- climbing ----------------------------------------------------------------------
@@ -447,6 +477,7 @@ def calibration():
 
 
 def main() -> None:
+    fetch_icons()
     OUT.mkdir(parents=True, exist_ok=True)
     for old in OUT.glob("*.json"):
         old.unlink()
