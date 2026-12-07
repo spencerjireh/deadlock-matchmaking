@@ -96,7 +96,7 @@ def define_env(env):
     def source(*names):
         repo = env.conf["repo_url"] + "/blob/main"
         links = " · ".join(f'<a href="{repo}/src/{n}.py">{n}.py</a> · <a href="{repo}/results/{n}.json">{n}.json</a>' for n in names)
-        return f'<p class="src">Check it yourself: {links}</p>'
+        return f'<p class="src">Source: {links}</p>'
 
     @env.macro
     def tiles(*items):
