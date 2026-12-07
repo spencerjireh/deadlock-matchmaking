@@ -3,9 +3,11 @@
 Writes data/derived/match_cluster.parquet and data/derived/server_clusters.parquet from
 the data lake's match_salts and server_clusters snapshots listed in data/manifest.json.
 
-Usage: uv run python src/extract_regions.py
+Usage: uv run python src/extract_regions.py [path/to/manifest.json]
 """
 import json
+import sys
+from pathlib import Path
 
 import duckdb
 
@@ -15,7 +17,8 @@ MIN_MATCH_ID = 96_000_000  # well before the first match of July 30
 
 
 def main() -> None:
-    tables = json.loads((ROOT / "data" / "manifest.json").read_text())["tables"]
+    manifest = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "data" / "manifest.json"
+    tables = json.loads(manifest.read_text())["tables"]
     der = ROOT / "data" / "derived"
     der.mkdir(parents=True, exist_ok=True)
     con = duckdb.connect()
