@@ -79,3 +79,14 @@
 .md-typeset table:not([class]) { font-size: 0.72rem; border-radius: 0; }
 @media (max-width: 40em) { .tile { padding: 0.5rem 0.6rem; } .tile-n { font-size: 1.05rem; } .md-typeset h1 { font-size: 1.5rem; } .md-typeset .ranks img { width: 2.4rem; } .md-typeset .heroes img { width: 2.1rem; height: 2.1rem; } }
 .md-typeset .admonition, .md-typeset details { border: 1px solid var(--rule); }
+.md-typeset .meta { color: var(--md-default-fg-color--light); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; margin: -0.4rem 0 1.6rem; }
+.verdicts { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin: 0 0 2rem; }
+.md-typeset .verdicts span { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; }
+.md-typeset .verdicts strong { display: block; font-family: var(--serif); font-size: 2.6rem; line-height: 1.1; text-transform: uppercase; }
+.md-typeset .verdicts p { margin: 0.2rem 0 0; }
+.verdicts .ranked span, .verdicts .ranked strong { color: var(--sapphire); }
+.verdicts .standard span, .verdicts .standard strong { color: var(--amber); }
+.md-typeset .chapters ul { list-style: none; margin: 2rem 0 0; padding: 0; }
+.md-typeset .chapters li { margin: 0; padding: 0.55rem 0; border-top: 1px solid var(--rule); display: grid; grid-template-columns: 13rem 1fr; gap: 1rem; }
+.md-typeset .chapters a { font-family: var(--serif); text-transform: uppercase; letter-spacing: 0.04em; font-weight: 700; }
+@media (max-width: 40em) { .verdicts { gap: 1rem; } .md-typeset .verdicts strong { font-size: 1.8rem; } .md-typeset .chapters li { grid-template-columns: 1fr; gap: 0; } }
